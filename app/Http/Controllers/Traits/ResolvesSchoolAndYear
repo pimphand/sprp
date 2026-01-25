@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Traits;
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\AcademicYear;
+
+trait ResolvesSchoolAndYear
+{
+    /**
+     * Ambil school_id untuk user (prioritas: users.school_id -> employment terbaru -> employees.school_id)
+     */
+    protected function resolveSchoolIdForUser($user = null): ?int
+    {
+        $user = $user ?: Auth::user();
+        if (!$user) return null;
+
+        if (!empty($user->school_id)) {
+            return (int) $user->school_id;
+        }
+
+        $sid = DB::table('employee_employments as ee')
+            ->join('employees as e', 'e.id', '=', 'ee.employee_id')
+            ->where('e.user_id', $user->id)
+            ->orderByDesc('ee.id')
+            ->value('ee.school_id');
+
+        if ($sid) return (int) $sid;
+
+        return DB::table('employees as e')
+            ->where('e.user_id', $user->id)
+            ->value('school_id');
+    }
+
+    /**
+     * Tahun ajaran aktif (prioritas: session -> is_active -> terbaru by start_date)
+     */
+    protected function activeYear(): ?AcademicYear
+    {
+        if ($id = session('selected_academic_year_id')) {
+            return AcademicYear::find($id);
+        }
+
+        $ay = AcademicYear::where('is_active', true)->first();
+        if ($ay) return $ay;
+
+        return AcademicYear::orderByDesc('start_date')->first();
+    }
+}

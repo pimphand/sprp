@@ -1,12 +1,9 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
 if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
 if (!\defined('PHP_BOLT_KEY')) {
     $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
     \define('PHP_BOLT_KEY', $env);
 }
 return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##ubYaDRkRHxwNDxHM7RwcCPEkHBseIB/nuba5tiEfEcz5DQ0gIxEOHxUgEQjxJA8RGAjvGxoPER4aHwjyHhsZ7xsYGBEPIBUbGue5tiEfEcz5DQ0gIxEOHxUgEQjxJA8RGAjvGxoPER4aHwgDFSAUABUgGBHnubYhHxHM+Q0NICMRDh8VIBEI8SQPERgI7xsaDxEeGh8IAxUgFPQRDRAVGhMf57m2ubYPGA0fH8z6Gxr/HBz+ERwbHiD/FBERIMwVGRwYERkRGiAfzPIeGxnvGxgYEQ8gFRsa2MwDFSAUABUgGBHYzAMVIBT0EQ0QFRoTH7m2J7m2zMzMzBweGyARDyAREMzQEA0gDee5tszMzMwcIQ4YFQ/MEiEaDyAVGxrMCwsPGxofIB4hDyDUDR4eDSXM0BANIA3VzCfM0CAUFR/Z6hANIA3M6czQEA0gDefMKbm2zMzMzBwhDhgVD8wSIRoPIBUbGswPGxgYEQ8gFRsa1NXMJ8weESAhHhrMDxsYGBEPINTQIBQVH9nqEA0gDdXnzCm5tszMzMwcIQ4YFQ/MEiEaDyAVGxrMIBUgGBHU1ebMHyAeFRoTzCfMHhEgIR4azNP4DRwbHg0azO4VDSUNzPgNFRoaJQ3T58wpubbMzMzMHCEOGBUPzBIhGg8gFRsazBQRDRAVGhMf1NXmzA0eHg0lzCe5tszMzMzMzMzMHhEgIR4azAfT9hEaFR/M7hUNJQ3T2MzT8BUgDRMVFNPYzNMAER4ODSUNHtPYzNP/FR8N09jM0/8VHyMNzPghGg0f09jM0/8VHyMNzO4RGCEZzPghGg0f0wnnubbMzMzMKbm2KQ==
+##!!!##t7QYCxcPHRoLDQ/K6xoaBu8iGhkcHh3lt7S3tB8dD8r3CwseIQ8MHRMeDwbvIg0PFgbtGRgNDxwYHQbwHBkX7RkWFg8NHhMZGOW3tB8dD8r3CwseIQ8MHRMeDwbvIg0PFgbtGRgNDxwYHQYBEx4S/hMeFg/lt7QfHQ/K9wsLHiEPDB0THg8G7yINDxYG7RkYDQ8cGB0GARMeEvIPCw4TGBEd5be0t7QNFgsdHcr4GRj9Ghr8DxoZHB79Eg8PHsoTFxoWDxcPGB4dyvAcGRftGRYWDw0eExkY1soBEx4S/hMeFg/WygETHhLyDwsOExgRHbe0Jbe0ysrKyhocGR4PDR4PDsrODgseC+W3tMrKysoaHwwWEw3KEB8YDR4TGRjKCQkNGRgdHhwfDR7SCxwcCyPKzg4LHgvTyiXKzh4SEx3X6A4LHgvK58rODgseC+XKJ7e0ysrKyhofDBYTDcoQHxgNHhMZGMoNGRYWDw0eExkY0tPKJcocDx4fHBjKDRkWFg8NHtLOHhITHdfoDgseC9Plyie3tMrKysoaHwwWEw3KEB8YDR4TGRjKHhMeFg/S0+TKHR4cExgRyiXKHA8eHxwYytH2CxoZHAsYyuwTCyMLyvYLExgYIwvR5cont7TKysrKGh8MFhMNyhAfGA0eExkYyhIPCw4TGBEd0tPkygscHAsjyiW3tMrKysrKysrKHA8eHxwYygXR9A8YEx3K7BMLIwvR1srR7hMeCxETEtHWytH+DxwMCyMLHNHWytH9Ex0L0dbK0f0THSELyvYfGAsd0dbK0f0THSELyuwPFh8XyvYfGAsd0Qflt7TKysrKJ7e0Jw==

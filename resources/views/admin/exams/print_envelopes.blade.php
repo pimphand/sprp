@@ -26,13 +26,20 @@
             height: calc(297mm - 30mm - 2cm - 4px); /* Full page minus padding and border */
             display: flex;
             flex-direction: column;
+            justify-content: flex-start;
         }
         .header {
-            display: flex;
-            align-items: flex-start;
-            gap: 15px;
+            display: grid;
+            grid-template-columns: 80px 1fr 80px;
+            align-items: center;
             border-bottom: 2px solid black;
             padding-bottom: 10px;
+            text-align: center;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .header img {
             width: 80px;
@@ -45,7 +52,12 @@
         .header-text p {
             margin: 0;
             padding: 0;
-            line-height: 1.4;
+            line-height: 1;
+        }
+        .identity-line {
+            margin: 0;
+            padding: 0;
+            line-height: 1;
         }
         .main-title {
             text-align: center;
@@ -145,20 +157,26 @@
 <div class="page">
     <div class="envelope-label">
         <div class="header">
-            @if($school->logo_kiri)
-            <img src="{{ asset('storage/' . $school->logo_kiri) }}" alt="Logo Sekolah">
-            @endif
+            <div class="header-logo">
+                @if($school->logo_kiri)
+                    <img src="{{ asset('storage/' . $school->logo_kiri) }}" alt="Logo Sekolah">
+                @endif
+            </div>
             <div class="header-text">
                 @foreach($identityLines as $line)
-                    <p style="font-size: {{ $line->font_size ?? 12 }}pt; @if($line->is_bold) font-weight: bold; @endif">
-                        {!! str_replace(['<p>','</p>'], '', $line->text) !!}
-                    </p>
+                    <div class="identity-line">{!! $line->text !!}</div>
                 @endforeach
+            </div>
+            <div class="header-logo">
+                @if($school->logo_kanan)
+                    <img src="{{ asset('storage/' . $school->logo_kanan) }}" alt="Logo Sekolah">
+                @endif
             </div>
         </div>
 
         {{-- ▼▼▼ PERUBAHAN JUDUL DINAMIS DI SINI ▼▼▼ --}}
         <div class="main-title">
+            AMPLOP NASKAH SOAL<br>
             {{ strtoupper($exam->name) }}<br>
             TAHUN AJARAN {{ $exam->academicYear->name }}
         </div>

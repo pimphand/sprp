@@ -43,8 +43,8 @@
           </div>
         </div>
 
-        <div x-show="openSummary" x-collapse>
-          <div x-show="summaryLoading" class="text-center py-10">Memuat rekapitulasi...</div>
+        <div x-show="openSummary" x-collapse x-transition.opacity.duration.300ms>
+          <div x-show="summaryLoading" class="hidden"></div>
           <div id="summary-container" x-show="!summaryLoading">
             @include('reports.partials._summary_table', ['summary' => $initialSummary, 'grandTotals' => $initialGrandTotals])
           </div>
@@ -73,8 +73,8 @@
                     </div>
                 </div>
 
-                <div x-show="open" x-collapse class="mt-4">
-                    <div x-show="transactionsLoading" class="text-center py-10">Memuat rincian transaksi...</div>
+                <div x-show="open" x-collapse x-transition.opacity.duration.300ms class="mt-4">
+                    <div x-show="transactionsLoading" class="hidden"></div>
                     <div id="transactions-container" x-show="!transactionsLoading">
                         @include('reports.partials._transactions_table', [
                             'payments' => $initialPayments,
@@ -100,50 +100,72 @@
       transactionsLoading: false,
 
       init() {
-        this.$watch('keyword', () => this.fetchTransactions(1));
-        this.$watch('schoolId', () => { this.fetchSummary(); this.fetchTransactions(1); });
+        // langsung load data awal tanpa tulisan "memuat..."
+        this.fetchSummary(false);
+        this.fetchTransactions(1, false);
 
+        this.$watch('keyword', () => this.fetchTransactions(1));
+        this.$watch('schoolId', () => { this.fetchSummary(false); this.fetchTransactions(1, false); });
+
+        // pagination AJAX listener
         document.addEventListener('click', (e) => {
           const link = e.target.closest('#transactions-container nav[role="navigation"] a, #transactions-pagination a');
           if (!link) return;
           e.preventDefault(); e.stopPropagation();
           const page = new URL(link.href, window.location.origin).searchParams.get('page') || 1;
-          this.fetchTransactions(page);
+          this.fetchTransactions(page, false);
         });
       },
 
       setRange(range) {
         if (this.activeRange === range) return;
         this.activeRange = range;
-        this.keyword = '';
-        this.fetchSummary();
-        this.fetchTransactions(1);
+        this.fetchSummary(); // hanya update rekap, bukan transaksi
+        // transaksi tidak ikut berubah
       },
 
-      fetchSummary() {
-        this.summaryLoading = true;
-        const params = this._dateParams();
-        if (this.schoolId) params.set('school_id', this.schoolId);
+    fetchSummary(showLoading = true) {
+      const summaryEl = document.getElementById('summary-container');
+      if (showLoading) {
+        summaryEl.style.opacity = '0.4';
+        summaryEl.style.transition = 'opacity 0.25s ease';
+      }
 
-        fetch(`{{ route('ajax.reports.summary') }}?${params.toString()}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' }})
-          .then(r => { if (!r.ok) throw new Error('Gagal memuat rekapitulasi'); return r.text(); })
-          .then(html => { document.getElementById('summary-container').innerHTML = html; })
-          .catch(err => alert(err.message))
-          .finally(() => this.summaryLoading = false);
-      },
+      const params = this._dateParams();
+      if (this.schoolId) params.set('school_id', this.schoolId);
 
-      fetchTransactions(page = 1) {
-        this.transactionsLoading = true;
-        const params = new URLSearchParams();
-        if (this.keyword) params.set('keyword', this.keyword);
-        if (this.schoolId) params.set('school_id', this.schoolId);
-        if (page) params.set('page', page);
+      fetch(`{{ route('ajax.reports.summary') }}?${params.toString()}`, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(r => r.text())
+        .then(html => {
+          summaryEl.innerHTML = html;
+          summaryEl.style.opacity = '0';
+          requestAnimationFrame(() => {
+            summaryEl.style.transition = 'opacity 0.35s ease';
+            summaryEl.style.opacity = '1';
+          });
+        })
+        .catch(err => console.error('Gagal muat rekap:', err))
+        .finally(() => { if (showLoading) this.summaryLoading = false; });
+    },
 
-        fetch(`{{ route('ajax.reports.transactions') }}?${params.toString()}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' }})
-          .then(r => r.text())
-          .then(html => { document.getElementById('transactions-container').innerHTML = html; })
-          .finally(() => this.transactionsLoading = false);
-      },
+fetchTransactions(page = 1, showLoading = true) {
+  if (showLoading) this.transactionsLoading = true;
+
+  const params = new URLSearchParams();
+  if (this.keyword) params.set('keyword', this.keyword);
+  if (this.schoolId) params.set('school_id', this.schoolId);
+  if (page) params.set('page', page);
+
+  fetch(`{{ route('ajax.reports.transactions') }}?${params.toString()}`, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(r => r.text())
+    .then(html => { document.getElementById('transactions-container').innerHTML = html; })
+    .catch(err => console.error('Gagal muat transaksi:', err))
+    .finally(() => { if (showLoading) this.transactionsLoading = false; });
+},
 
       _dateParams() {
         const params = new URLSearchParams();

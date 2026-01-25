@@ -161,7 +161,10 @@ document.addEventListener('alpine:init', () => {
       // pindah tab saat error validasi
       const err = @json($errors->keys());
       const eParents = ['father_name','mother_name','guardian_name','parent_province_id','parent_address'];
-      const eSchool  = ['source_school_ref_id','source_school_name','major_id'];
+      const requiresMajor = @json($requiresMajor);
+      const eSchool  = requiresMajor
+        ? ['source_school_ref_id','source_school_name','major_id']
+        : ['source_school_ref_id','source_school_name'];
       const eBio     = ['full_name','gender','nik','kk_number','birth_place','birth_date','religion','address','province_id','regency_id','district_id','village_id'];
       if (err.some(k=>eParents.includes(k))) this.currentStep=3;
       else if (err.some(k=>eSchool.includes(k))) this.currentStep=2;

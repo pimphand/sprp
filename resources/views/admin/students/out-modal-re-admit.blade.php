@@ -41,16 +41,25 @@
         </div>
       </form>
 
-      <div class="px-5 pb-5 space-y-2">
+<div class="px-5 pb-5 space-y-2">
+        {{-- ▼▼▼ PERBAIKAN: Tambahkan type="button" dan onclick untuk submit form ▼▼▼ --}}
         <button id="submitReAdmit"
+                type="button"
+                onclick="document.getElementById('reAdmitForm').submit();"
                 class="w-full px-4 py-2 bg-green-600 text-white text-base font-medium rounded-md shadow hover:bg-green-700">
-          Simpan dan Aktifkan Kembali
+            Simpan dan Aktifkan Kembali
         </button>
+        {{-- ▲▲▲ AKHIR PERBAIKAN ▲▲▲ --}}
+        
+        {{-- ▼▼▼ PERBAIKAN: Tambahkan type="button" dan onclick untuk tutup modal ▼▼▼ --}}
         <button id="closeReAdmitModal"
+                type="button"
+                onclick="document.getElementById('reAdmitModal').classList.add('hidden');"
                 class="w-full px-4 py-2 bg-gray-200 text-gray-800 text-base font-medium rounded-md shadow hover:bg-gray-300">
-          Batal
+            Batal
         </button>
-      </div>
+        {{-- ▲▲▲ AKHIR PERBAIKAN ▲▲▲ --}}
+    </div>
     </div>
   </div>
 </div>

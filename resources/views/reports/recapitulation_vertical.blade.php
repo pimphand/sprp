@@ -1,4 +1,4 @@
-{{-- File baru: resources/views/reports/recapitulation_vertical.blade.php --}}
+{{-- File: resources/views/reports/recapitulation_vertical.blade.php --}}
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -56,7 +56,7 @@
                         {{-- ========================================================== --}}
                         {{-- MODIFIKASI AREA TOMBOL --}}
                         {{-- ========================================================== --}}
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center space-x-2" x-data="{ loading: false }" x-cloak>
                             {{-- Tombol untuk kembali ke versi 1 (Lebar) --}}
                             <a href="{{ route('reports.index', request()->query()) }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
                                 Tampilan Lebar (A3)
@@ -65,8 +65,21 @@
                             {{-- Tombol Cetak PDF Versi 2 (Vertikal) --}}
                             @php $user = auth()->user(); @endphp
                             @if($user->hasAnyRole(['bendahara_sekolah', 'staf_keuangan', 'admin_sekolah']))
-                            <a href="{{ route('reports.recapitulation.vertical.pdf', request()->query()) }}" download class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700">
-                                Cetak PDF (A4 Portrait)
+                            <a href="{{ route('reports.recapitulation.vertical.pdf', request()->query()) }}" 
+                               download 
+                               @click="loading = true; setTimeout(() => { loading = false }, 10000)"
+                               :class="{ 'opacity-50 cursor-not-allowed': loading }"
+                               :disabled="loading"
+                               class="inline-flex items-center justify-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 disabled:opacity-50">
+                                
+                                {{-- Spinner SVG --}}
+                                <svg x-show="loading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                
+                                <span x-show="!loading">Cetak PDF (A4 Portrait)</span>
+                                <span x-show="loading">Memproses...</span>
                             </a>
                             @endif
                         </div>

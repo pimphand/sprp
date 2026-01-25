@@ -2,8 +2,21 @@
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             Form Pembayaran untuk: {{ $student->full_name }} ({{ $student->nis }})
+                                        @if(!empty($studentPipBadge))
+                                @php
+                                    $pipBadgeClass = 'text-blue-600';
+                                    if (str_contains($studentPipBadge, 'Sudah Dicairkan (Belum Lapor')) {
+                                        $pipBadgeClass = 'text-rose-600';
+                                    } elseif (str_contains($studentPipBadge, 'Aktivasi (Belum Lapor)')) {
+                                        $pipBadgeClass = 'text-amber-600';
+                                    }
+                                @endphp
+                                <div class="text-xs font-semibold {{ $pipBadgeClass }} mt-1">({{ $studentPipBadge }})</div>
+                            @endif
         </h2>
     </x-slot>
+
+    @include('payments.partials.lock_modal')
 
     <div class="space-y-8"><div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
@@ -33,6 +46,7 @@
                         {{-- Identitas siswa --}}
                         <div class="mb-6">
                             <strong class="text-lg">{{ $student->full_name }}</strong>
+
                             <div class="text-sm text-gray-500">
                                 NIS: {{ $student->nis }} | 
                                 {{-- Menampilkan kelas aktif terbaru --}}

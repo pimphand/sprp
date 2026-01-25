@@ -6,6 +6,7 @@ $residence_options = ['Dengan Orang Tua', 'Dengan Wali', 'Pesantren', 'Panti Asu
 $transport_options = ['Jalan Kaki', 'Ojek', 'Angkutan Umum', 'Sepeda Motor', 'Sepeda', 'Ikut Teman','Lainnya'];
 @endphp
 <x-app-layout>
+    
 <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800">Edit Data Siswa</h2></x-slot>
 
 <div x-data="editStudent()" class="space-y-6">
@@ -244,7 +245,7 @@ $transport_options = ['Jalan Kaki', 'Ojek', 'Angkutan Umum', 'Sepeda Motor', 'Se
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-4">
             <div class="lg:col-span-4"><label class="block text-sm">Nama Ibu</label><input @input="capitalizeWords($event)" name="mother_name" value="{{ old('mother_name',$student->mother_name) }}" class="mt-0 w-full rounded-md border-gray-300"></div>
             <div class="lg:col-span-3"><label class="block text-sm">NIK Ibu</label><input name="mother_nik" maxlength="16" inputmode="numeric" x-on:input="limitNum($event,16)" value="{{ old('mother_nik',$student->mother_nik) }}" class="mt-0 w-full rounded-md border-gray-300"></div>
-            <div class="lg:col-span-2"><label class="block text-sm">Thn Lahir Ibu</label><input name="mother_birth_year" maxlength="4" inputmode="numeric" x-on:input="limitNum($event,4)" value="{{ old('mother_birth_year',$student->mother_birth_year) }}" class="mt-0 w-full rounded-md border-ray-300"></div>
+            <div class="lg:col-span-2"><label class="block text-sm">Thn Lahir Ibu</label><input name="mother_birth_year" maxlength="4" inputmode="numeric" x-on:input="limitNum($event,4)" value="{{ old('mother_birth_year',$student->mother_birth_year) }}" class="mt-0 w-full rounded-md border-gray-300"></div>
             <div class="lg:col-span-3"><label class="block text-sm">Pendidikan Ibu</label>
                 <select name="mother_education" class="mt-0 w-full rounded-md border-gray-300">
                     <option value="">-- Pilih --</option>
@@ -341,7 +342,7 @@ $transport_options = ['Jalan Kaki', 'Ojek', 'Angkutan Umum', 'Sepeda Motor', 'Se
 
         {{-- ================= UPLOAD BERKAS ================= --}}
         <div x-show="tab==='upload'">
-          @include('admin.students.partials.upload-partial',['student'=>$student])
+          @include('admin.students.partials.upload-partial',['student'=>$student, 'gradeLevels'=>$gradeLevels ?? []])
           <input type="hidden" name="back" value="{{ request('back') }}">
           {{-- Tombol Navigasi --}}
            <div class="flex items-center justify-between mt-8 border-t pt-6">
@@ -480,6 +481,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     initAddressCombo(selectId, hidden, initial){
+        if (!window.TomSelect) { console.warn('TomSelect missing'); return; }
       const el = document.querySelector(selectId);
       if (!el) return;
       const ts = new TomSelect(el, {
@@ -506,6 +508,7 @@ document.addEventListener('alpine:init', () => {
     },
     
     initSchoolSelect(){
+        if (!window.TomSelect) { console.warn('TomSelect missing'); return; }
       const el = document.querySelector('#school_select');
       if (!el || el.dataset.tsReady === '1') return;
       if (el.tomselect) { try { el.tomselect.destroy(); } catch(_){} }

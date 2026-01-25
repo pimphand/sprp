@@ -1,3 +1,10 @@
+@php
+    $user = Auth::user();
+    $school = $school ?? ($user?->school ?? null);
+    $selectedAcademicYear = $selectedAcademicYear
+        ?? (\App\Models\AcademicYear::find(session('selected_academic_year_id'))
+            ?? \App\Models\AcademicYear::where('is_active', true)->first());
+@endphp
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -63,7 +70,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                              <div>
                                 <h4 class="text-sm font-medium text-gray-500">Nama Sekolah</h4>
-                                <p class="text-lg font-semibold">{{ $school->name }}</p>
+                                <p class="text-lg font-semibold">{{ $school->name ?? '-' }}</p>
                             </div>
                             <div>
                                 <h4 class="text-sm font-medium text-gray-500">NPSN</h4>
@@ -133,17 +140,17 @@
                 </div>
                 {{-- Jumlah Kelas --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
-                    <h4 class="text-sm font-medium text-gray-500 truncate">Jumlah Kelas (T.A. {{ $selectedAcademicYear->name }})</h4>
+                    <h4 class="text-sm font-medium text-gray-500 truncate">Jumlah Kelas (T.A. {{ $selectedAcademicYear->name ?? '—' }})</h4>
                     <p class="mt-1 text-3xl font-semibold text-indigo-600">{{ number_format($stats['jumlah_kelas']) }}</p>
                 </div>
                 {{-- Total Alumni --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
-                    <h4 class="text-sm font-medium text-gray-500 truncate">Total Alumni (s.d. {{ $selectedAcademicYear->name }})</h4>
+                    <h4 class="text-sm font-medium text-gray-500 truncate">Total Alumni (s.d. {{ $selectedAcademicYear->name ?? '—' }})</h4>
                     <p class="mt-1 text-3xl font-semibold text-green-600">{{ number_format($stats['lulus']) }}</p>
                 </div>
                 {{-- Siswa Keluar --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
-                    <h4 class="text-sm font-medium text-gray-500 truncate">Total Siswa Keluar (T.A. {{ $selectedAcademicYear->name }})</h4>
+                    <h4 class="text-sm font-medium text-gray-500 truncate">Total Siswa Keluar (T.A. {{ $selectedAcademicYear->name ?? '—' }})</h4>
                     <p class="mt-1 text-3xl font-semibold text-red-600">{{ number_format($stats['keluar']) }}</p>
                 </div>
             </div>

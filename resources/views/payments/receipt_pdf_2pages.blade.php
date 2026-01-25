@@ -32,12 +32,13 @@
     .qr-right img { width: 27mm; height: 27mm; object-fit: contain; }
 
     .page-number { font-size: 8pt; color: #555; text-align: right; margin-top: 3mm; }
+
+    .qr-note { font-size: 8pt; margin-top: 2mm; text-align: left; word-break: break-all; }
   </style>
 </head>
 <body>
 @php $totalPages = ($needsSecondPage ?? false) ? 2 : 1; @endphp
 
-<!-- ================= PAGE 1 ================= -->
 <section class="page">
   <div class="container">
 
@@ -123,6 +124,12 @@
           </div>
           <div class="sign-cell qr-right" style="width:35%;">
             <img src="data:image/png;base64,{{ $qrImageBase64 }}" alt="QR Code">
+            @if(!empty($validationUrl))
+              <div class="qr-note">
+                <div>Scan QR atau buka:</div>
+                <div>{{ $validationUrl }}</div>
+              </div>
+            @endif
           </div>
         </div>
         <div class="page-number">Halaman 1 dari {{ $totalPages }}</div>
@@ -134,7 +141,6 @@
   </div>
 </section>
 
-<!-- ================= PAGE 2 (opsional) ================= -->
 @if(!empty($needsSecondPage) && $needsSecondPage)
 <section class="page">
   <div class="container">
@@ -179,6 +185,12 @@
         </div>
         <div class="sign-cell qr-right" style="width:35%;">
           <img src="data:image/png;base64,{{ $qrImageBase64 }}" alt="QR Code">
+          @if(!empty($validationUrl))
+            <div class="qr-note">
+              <div>Scan QR atau buka:</div>
+              <div>{{ $validationUrl }}</div>
+            </div>
+          @endif
         </div>
       </div>
       <div class="page-number">Halaman 2 dari {{ $totalPages }}</div>

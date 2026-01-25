@@ -18,7 +18,16 @@
         get filtered(){ return this.selectedDay ? this.schedules.filter(s=>s.day===this.selectedDay) : this.schedules; },
         init(){ if(this.schedules.length){ this.selectedDay = this.schedules[0].day } }
      }">
-
+    {{-- Back to index --}}
+<div class="mb-3">
+  <a href="{{ route('portal.exams.index') }}"
+     class="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 text-sm">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+    </svg>
+    Kembali ke Daftar Ujian
+  </a>
+</div>
     {{-- Header Ujian --}}
     <div class="bg-white p-6 shadow-sm rounded-lg">
         <h2 class="text-2xl font-semibold">{{ $exam->name }}</h2>
@@ -113,15 +122,23 @@
     {{-- Kartu Peserta (tampil hanya jika lolos) --}}
 @if($eligibility['is_eligible'])
 @php
-    // sumber gambar
-    $letterhead = $school->letterhead_path
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($school->letterhead_path)
-        : null;
-    $logoUrl = $school->logo
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($school->logo)
-        : null;
+    // data dasar
+    $birth = $student->birth_place && $student->birth_date
+        ? ($student->birth_place . ', ' . \Carbon\Carbon::parse($student->birth_date)->isoFormat('D MMM YYYY'))
+        : ($student->birth_place ?: '-') . ', ' . (\Carbon\Carbon::parse($student->birth_date ?? null)?->isoFormat('D MMM YYYY') ?? '-');
 
-    // data untuk QR (validasi)
+    // ambil baris identitas (kop inline) + logo kiri/kanan bila ada
+    $identityLines = method_exists($school, 'identityLines')
+        ? $school->identityLines()->orderBy('sort_order')->get()
+        : collect();
+
+    $toPublicUrl = function (?string $relPath) {
+        return $relPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($relPath) : null;
+    };
+    $logoLeft  = $toPublicUrl($school->logo_kiri ?? $school->logo_left ?? null);
+    $logoRight = $toPublicUrl($school->logo_kanan ?? $school->logo_right ?? null);
+
+    // data QR
     $qrPayload = json_encode([
         'school'        => $school->name,
         'exam'          => $exam->name,
@@ -136,75 +153,133 @@
     ], JSON_UNESCAPED_UNICODE);
 @endphp
 
+<style>
+  /* --- Skala responsif untuk kartu (berlaku hanya di halaman ini) --- */
+  .exam-card { 
+    /* landscape ID-card: 85.6 x 54 => rasio ~1.586 */
+    aspect-ratio: 85.6 / 54;
+    border-radius: 14px;
+  }
+  /* Semua ukuran pakai clamp(min, preferred, max) supaya elastis di hp & desktop */
+  .ec-kop     { font-size: clamp(10px, 1.4vw, 12px); line-height: 1.05; }
+  .ec-kop h3  { font-size: clamp(12px, 1.6vw, 14px); margin: 0; }
+  .ec-title   { font-size: clamp(11px, 1.5vw, 13px); font-weight: 700; letter-spacing:.2px; }
+  .ec-sub     { font-size: clamp(10px, 1.3vw, 12px); font-weight: 600; }
+  .ec-year    { font-size: clamp(9px, 1.1vw, 11px); color:#555; }
+  .ec-label   { color:#666; font-size: clamp(10px, 1.2vw, 12px); }
+  .ec-value   { font-size: clamp(10px, 1.25vw, 12.5px); font-weight:600; }
+  .ec-qr      { width: clamp(90px, 12vw, 120px); height: clamp(90px, 12vw, 120px); }
+  .ec-logo    { max-height: clamp(34px, 6vh, 46px); max-width: 120%; }
+  .ec-small   { font-size: clamp(9px, 1.0vw, 10px); color:#666; }
+
+  /* Grid isi kartu – di mobile jadi 1 kolom + QR di samping / bawah sesuai ruang */
+  .ec-grid { display:grid; gap: clamp(6px, 1vw, 10px); grid-template-columns: 1.4fr 1fr auto; }
+  @media (max-width: 640px){
+    .ec-grid { grid-template-columns: 1fr auto; }
+    .ec-col-span { grid-column: 1 / -1; } /* judul melebar di atas */
+  }
+</style>
+
 <div class="bg-white p-6 shadow-sm rounded-lg">
-    <h3 class="font-semibold mb-3">Kartu Peserta</h3>
+  <div class="flex items-center justify-between">
+    <h3 class="font-semibold">Kartu Peserta</h3>
+    <div class="text-xs text-gray-500">{{ now()->isoFormat('D MMM YYYY') }}</div>
+  </div>
 
-    <div class="max-w-[520px]">
-        <div class="relative rounded-2xl shadow-lg border overflow-hidden bg-white"
-             style="width:100%; aspect-ratio: 54 / 85.6;"> {{-- ID card portrait --}}
+  <div class="mt-3 w-full max-w-[960px]">
+    <div class="exam-card relative shadow-lg border overflow-hidden bg-white">
 
-            {{-- Watermark logo transparan --}}
-            @if($logoUrl)
-            <img src="{{ $logoUrl }}" alt="Logo"
-                 class="pointer-events-none select-none"
-                 style="position:absolute; inset:0; margin:auto; width:70%; height:auto; opacity:.07; filter:grayscale(100%); transform:translateY(6%);">
-            @endif
-
-            {{-- Header letterhead + garis --}}
-            <div class="w-full">
-                <div class="w-full h-[18%] flex items-center justify-center px-4 pt-2">
-                    @if($letterhead)
-                        <img src="{{ $letterhead }}" alt="Kop Sekolah"
-                             class="max-h-full w-auto object-contain">
-                    @else
-                        <div class="w-full h-8 bg-gradient-to-r from-sky-500 to-indigo-600 rounded-b"></div>
-                    @endif
-                </div>
-                <div class="border-b border-gray-300" style="margin:2px 16px 0;"></div>
-            </div>
-
-            {{-- Isi kartu --}}
-            <div class="px-5 py-4">
-                <div class="text-center leading-tight mb-3">
-                    <div class="text-[14px] tracking-wide font-semibold">KARTU PESERTA</div>
-                    <div class="text-[13px] font-medium">{{ $exam->name }}</div>
-                    <div class="text-[11px] text-gray-600">Tahun Ajaran {{ $exam->academicYear->name ?? '-' }}</div>
-                </div>
-
-                <div class="grid grid-cols-[110px_1fr] gap-x-4 gap-y-1 text-[12px]">
-                    <div class="text-gray-500">Nama</div>
-                    <div class="font-medium truncate">{{ $student->full_name }}</div>
-
-                    <div class="text-gray-500">NIS / NISN</div>
-                    <div class="font-medium">{{ $student->nis ?? '-' }}{{ $student->nisn ? ' / '.$student->nisn : '' }}</div>
-
-                    <div class="text-gray-500">Kelas</div>
-                    <div class="font-medium">{{ optional($student->currentEnrollment->studentClass)->name ?? '-' }}</div>
-
-                    <div class="text-gray-500">No. Ruang</div>
-                    <div class="font-medium">{{ $assignment->room_number ?? '-' }}</div>
-
-                    <div class="text-gray-500">No. Kursi / Peserta</div>
-                    <div class="font-medium">{{ $assignment->seat_number ?? '-' }}</div>
-                </div>
-
-                <div class="mt-4 flex items-end justify-between">
-                    <div class="text-[10px] text-gray-500">
-                        {{-- (permintaan: tidak perlu nama sekolah di kiri bawah) --}}
-                    </div>
-
-                    {{-- QR Code validasi --}}
-                    <div class="shrink-0">
-                        {!! QrCode::size(110)->margin(0)->generate($qrPayload) !!}
-                    </div>
-                </div>
-
-                <div class="mt-1 text-right text-[10px] text-gray-500">
-                    {{ now()->isoFormat('D MMM YYYY') }}
-                </div>
-            </div>
+      <div class="absolute inset-0 p-3 md:p-4">
+        {{-- KOP INLINE (diperkecil) --}}
+        <div style="border-bottom: 2px double #000; padding-bottom: 6px; margin-bottom: 6px;">
+          <table style="width:100%;">
+            <tr>
+              <td style="width:70px; text-align:center; vertical-align:middle;">
+                @if($logoLeft)<img class="ec-logo" src="{{ $logoLeft }}" alt="Logo">@endif
+              </td>
+              <td style="text-align:center;" class="ec-kop">
+                @forelse($identityLines as $line)
+                  {!! $line->text !!}
+                @empty
+                  <h3>{{ $school->name }}</h3>
+                  @if(!empty($school->address))
+                    <div>{{ $school->address }}</div>
+                  @endif
+                @endforelse
+              </td>
+              <td style="width:70px; text-align:center; vertical-align:middle;">
+                @if($logoRight)<img class="ec-logo" src="{{ $logoRight }}" alt="Logo">@endif
+              </td>
+            </tr>
+          </table>
         </div>
+
+        {{-- Judul kartu --}}
+        <div class="text-center" style="line-height:1;">
+          <div style="font-size:13px; font-weight:700; letter-spacing:.3px;">KARTU PESERTA</div>
+          <div style="font-size:12px; font-weight:600;">{{ $exam->name }}</div>
+          <div style="font-size:11px; color:#555;">Tahun Ajaran {{ $exam->academicYear->name ?? '-' }}</div>
+        </div>
+
+        {{-- Isi kartu (grid 2 kolom besar + QR) --}}
+        <div class="grid" style="grid-template-columns: 1.6fr 1fr auto; gap:10px; margin-top:8px;">
+          {{-- Kolom 1 --}}
+          <div style="font-size:12px;">
+            <div style="display:grid; grid-template-columns:120px 1fr; gap:4px 8px;">
+              <div style="color:#666;">Nama</div>
+              <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ $student->full_name }}
+              </div>
+
+              <div style="color:#666;">NIS / NISN</div>
+              <div style="font-weight:600;">
+                {{ $student->nis ?? '-' }}{{ $student->nisn ? ' / '.$student->nisn : '' }}
+              </div>
+
+              <div style="color:#666;">Kelas</div>
+              <div style="font-weight:600;">
+                {{ optional($student->currentEnrollment->studentClass)->name ?? '-' }}
+              </div>
+
+              <div style="color:#666;">Tmp. Tgl. Lahir</div>
+              <div style="font-weight:600;">{{ $birth }}</div>
+
+              
+              <div style="color:#666;">Pelaksanaan</div>
+              <div style="font-weight:600;">
+                {{ \Carbon\Carbon::parse($exam->start_date)->isoFormat('D MMM YYYY') }}
+                – {{ \Carbon\Carbon::parse($exam->end_date)->isoFormat('D MMM YYYY') }}
+              </div>
+            </div>
+          </div>
+
+          {{-- Kolom 2 --}}
+          <div style="font-size:12px;">
+            <div style="display:grid; grid-template-columns:120px 1fr; gap:4px 8px;">
+              <div style="color:#666;">No. Ruang</div>
+              <div style="font-weight:600;">{{ $assignment->room_number ?? '-' }}</div>
+
+              <div style="color:#666;">No. Kursi / Peserta</div>
+              <div style="font-weight:600;">{{ $assignment->seat_number ?? '-' }}</div>
+
+            </div>
+          </div>
+
+          {{-- QR --}}
+          <div class="flex items-center justify-center">
+            <div class="shrink-0">
+              {!! QrCode::size(120)->margin(0)->generate($qrPayload) !!}
+            </div>
+          </div>
+        </div>
+
+        {{-- Footer kecil --}}
+        <div style="position:absolute; right:10px; bottom:6px; font-size:10px; color:#666;">
+          Dicetak: {{ now()->isoFormat('D MMM YYYY, HH:mm') }}
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 @endif
 </div>

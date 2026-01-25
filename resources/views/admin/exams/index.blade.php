@@ -10,9 +10,9 @@
         $routePrefix = $isCurriculumContext ? 'curriculum' : 'admin';
     @endphp
     <style>
-    .btn-action { transition: opacity .15s ease, filter .15s ease, transform .15s ease; }
-    .btn-inactive { opacity:.45; filter:grayscale(1); pointer-events:none; }
-    </style>
+  .btn-action { transition: opacity .15s ease, filter .15s ease, transform .15s ease; }
+  .btn-inactive { opacity:.45; filter:grayscale(1); pointer-events:none; }
+</style>
 
     <div class="space-y-6">
         <div class="bg-white shadow-sm sm:rounded-lg p-6">
@@ -24,69 +24,116 @@
                 <div id="notification" class="mb-4 hidden"></div>
             @endif
 
-            {{-- Toolbar seperti halaman majors --}}
-            <div class="sticky top-0 z-5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-4 pb-1">
-                <div class="flex items-center gap-2 mb-4">
-                    <div class="inline-flex rounded-md shadow-sm" role="group">
-                        @unless($isCurriculumContext)
-                            <a id="btnCreate" href="{{ route('admin.exams.create') }}"
-                            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-gray-200 rounded-l-lg hover:bg-blue-700">
-                            Buat Ujian
-                            </a>
-                        @endunless
-
-                        {{-- tombol2 yang menunggu pilihan baris --}}
-                        <a id="btnStudents" href="#"
-                        class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-slate-600 border-t border-b border-gray-200 hover:bg-slate-700 -ml-px"
-                        aria-disabled="true">Peserta</a>
-
-                        <a id="btnSchedule" href="#"
-                        class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-cyan-600 border-t border-b border-gray-200 hover:bg-cyan-700 -ml-px"
-                        aria-disabled="true">Jadwal</a>
-
-                        @unless($isCurriculumContext)
-                            <a id="btnSeating" href="#"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-emerald-600 border-t border-b border-gray-200 hover:bg-emerald-700 -ml-px"
-                            aria-disabled="true">Atur Kursi</a>
-
-                            <a id="btnPrintCards" href="#" target="_blank"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-teal-600 border-t border-b border-gray-200 hover:bg-teal-700 -ml-px"
-                            aria-disabled="true">Cetak Kartu</a>
-                            
-                            {{-- ▼▼▼ TOMBOL BARU DITAMBAHKAN DI SINI ▼▼▼ --}}
-                            <a id="btnPrintEnvelopes" href="#" target="_blank"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-orange-600 border-t border-b border-gray-200 hover:bg-orange-700 -ml-px"
-                            aria-disabled="true">Cetak Kop Map Soal</a>
-                            {{-- ▲▲▲ AKHIR TOMBOL BARU ▲▲▲ --}}
-                            {{-- ▼▼▼ TOMBOL BARU ▼▼▼ --}}
-                            <a id="btnPrintReports" href="#" target="_blank"
-                                class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-gray-600 border-t border-b border-gray-200 hover:bg-gray-700 -ml-px"
-                                aria-disabled="true">Cetak Berita Acara</a>
-                            <a id="btnPrintAttendanceGrid" href="#" target="_blank"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-blue-800 border-t border-b border-gray-200 hover:bg-blue-900 -ml-px"
-                            aria-disabled="true">Cetak Daftar Hadir (Grid)</a>
-                            {{-- ▲▲▲ AKHIR TOMBOL BARU ▲▲▲ --}}
-                            <a id="btnPrintAttendances" href="#" target="_blank"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-blue-800 border-t border-b border-gray-200 hover:bg-blue-900 -ml-px"
-                            aria-disabled="true">Cetak Daftar Hadir</a>
-
-                            <a id="btnEdit" href="#"
-                            class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-purple-600 border-t border-b border-gray-200 hover:bg-purple-700 -ml-px"
-                            aria-disabled="true">Edit</a>
-
-                            <button id="btnDelete" type="button"
-                                    class="btn-action btn-inactive px-4 py-2 text-sm font-medium text-white bg-red-600 border border-gray-200 rounded-r-lg hover:bg-red-700 -ml-px"
-                                    disabled>Hapus</button>
-                        @endunless
-                    </div>
-
-                    <a href="{{ route('dashboard') }}"
-                        class="ml-auto bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 text-sm">
-                        Kembali ke Dashboard
+            {{-- Toolbar --}}
+            <div class="sticky top-0 z-5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                {{-- ACTIONS WRAPPER: scrollable di mobile --}}
+                <div class="overflow-x-auto -mx-2 sm:mx-0">
+                <div class="px-2 sm:px-0 inline-flex flex-wrap gap-2">
+                    @unless($isCurriculumContext)
+                    <a id="btnCreate" href="{{ route('admin.exams.create') }}"
+                        class="px-3 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 whitespace-nowrap">
+                        Buat Ujian
                     </a>
-                </div>
-            </div>
+                    @endunless
 
+                    {{-- tombol-tombol yang menunggu pilihan baris --}}
+                    <a id="btnStudents" href="#"
+                    class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-slate-600 rounded-md hover:bg-slate-700 whitespace-nowrap"
+                    aria-disabled="true">
+                    Peserta
+                    </a>
+
+                    <a id="btnSchedule" href="#"
+                    class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-cyan-600 rounded-md hover:bg-cyan-700 whitespace-nowrap"
+                    aria-disabled="true">
+                    Jadwal
+                    </a>
+
+                    @unless($isCurriculumContext)
+                    <a id="btnSeating" href="#"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-emerald-600 rounded-md hover:bg-emerald-700 whitespace-nowrap"
+                        aria-disabled="true">
+                        Atur Kursi
+                    </a>
+
+                    {{-- PRINT FAMILY: pakai ikon printer --}}
+                    <a id="btnPrintCards" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-teal-600 rounded-md hover:bg-teal-700 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true">
+                        {{-- icon printer --}}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-3a2 2 0 00-2-2h-2V5H7v5H5a2 2 0 00-2 2v3a2 2 0 002 2h2m10 0H7m10 0v4H7v-4" />
+                        </svg>
+                        <span>Kartu</span>
+                    </a>
+
+                    <a id="btnPrintEnvelopes" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-orange-600 rounded-md hover:bg-orange-700 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-3a2 2 0 00-2-2h-2V5H7v5H5a2 2 0 00-2 2v3a2 2 0 002 2h2m10 0H7m10 0v4H7v-4" />
+                        </svg>
+                        <span>Kop Map Soal</span>
+                    </a>
+                    <a id="btnPrintRecap" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true" title="Rekap Jumlah Soal per Ruang">
+                        {{-- Ikon Clipboard List --}}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span>Rekap Amplop</span>
+                    </a>
+                    <a id="btnPrintReports" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-gray-600 rounded-md hover:bg-gray-700 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-3a2 2 0 00-2-2h-2V5H7v5H5a2 2 0 00-2 2v3a2 2 0 002 2h2m10 0H7m10 0v4H7v-4" />
+                        </svg>
+                        <span>Berita Acara</span>
+                    </a>
+
+                    <a id="btnPrintAttendanceGrid" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-blue-800 rounded-md hover:bg-blue-900 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-3a2 2 0 00-2-2h-2V5H7v5H5a2 2 0 00-2 2v3a2 2 0 002 2h2m10 0H7m10 0v4H7v-4" />
+                        </svg>
+                        <span>Daftar Hadir (Grid)</span>
+                    </a>
+
+                    <a id="btnPrintAttendances" href="#" target="_blank"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 whitespace-nowrap flex items-center gap-1.5"
+                        aria-disabled="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-3a2 2 0 00-2-2h-2V5H7v5H5a2 2 0 00-2 2v3a2 2 0 002 2h2m10 0H7m10 0v4H7v-4" />
+                        </svg>
+                        <span>Daftar Hadir</span>
+                    </a>
+
+                    <a id="btnEdit" href="#"
+                        class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 whitespace-nowrap"
+                        aria-disabled="true">
+                        Edit
+                    </a>
+
+                    <button id="btnDelete" type="button"
+                            class="btn-action btn-inactive px-3 py-2 text-xs sm:text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 whitespace-nowrap"
+                            disabled>
+                        Hapus
+                    </button>
+                    @endunless
+                </div>
+                </div>
+{{-- baris kecil di bawah untuk link kembali (opsional) --}}
+  </div>
+</div>
             {{-- Tabel daftar ujian --}}
             <div class="mt-4 overflow-x-auto border rounded-lg">
                 <table class="min-w-full bg-white">
@@ -126,6 +173,7 @@
                                 {{-- ▼▼▼ DATA-URL BARU DITAMBAHKAN DI SINI ▼▼▼ --}}
                                 data-envelopes-url="{{ route('admin.exams.print.envelopes', $exam) }}"
                                 {{-- ▲▲▲ AKHIR DATA-URL BARU ▲▲▲ --}}
+                                data-recap-url="{{ route('admin.exams.print.envelope_recap', $exam) }}"
                                 data-reports-url="{{ route('admin.exams.print.reports', $exam) }}"
                                 data-attendances-url="{{ route('admin.exams.print.attendances', $exam) }}"
                                 data-attendance-grid-url="{{ route('admin.exams.attendance.grid', $exam) }}"
@@ -195,6 +243,7 @@
     const btnSchedule         = document.getElementById('btnSchedule');
     const btnPrintCards       = document.getElementById('btnPrintCards');
     const btnPrintEnvelopes   = document.getElementById('btnPrintEnvelopes');
+    const btnPrintRecap       = document.getElementById('btnPrintRecap');
     const btnPrintReports     = document.getElementById('btnPrintReports');
 
     // ✅ tombol baru (GRID)
@@ -234,6 +283,7 @@
         disableLink(btnSchedule);
         disableLink(btnPrintCards);
         disableLink(btnPrintEnvelopes);
+        disableLink(btnPrintRecap);
         disableLink(btnPrintReports);
 
         // ✅ reset kedua tombol daftar hadir
@@ -258,6 +308,7 @@
         enableLink(btnSeating,    ds.seatingUrl);
         enableLink(btnPrintCards, ds.cardsUrl);
         enableLink(btnPrintEnvelopes, ds.envelopesUrl);
+        enableLink(btnPrintRecap, ds.recapUrl);
         enableLink(btnPrintReports, ds.reportsUrl);
         enableLink(btnStudents, ds.studentsUrl);
 

@@ -7,31 +7,43 @@
         <div class="bg-white shadow-sm sm:rounded-lg p-6">
             <div id="notification" class="mb-4 hidden"></div>
 
-            {{-- Div ini menyimpan data dari controller untuk dibaca oleh JavaScript --}}
             <div id="page-metadata" 
                  data-is-vocational="{{ $is_vocational ? 'true' : 'false' }}"
+                 data-uses-majors="{{ $school_uses_majors ? 'true' : 'false' }}"
                  data-is-active-year="{{ $is_active_year ? 'true' : 'false' }}">
             </div>
 
-            <div class="sticky top-0 z-5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-4 pb-1">
-                <div class="flex items-center gap-2 mb-4">
+            @if(!$is_active_year)
+            <div class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50" role="alert">
+                <span class="font-medium">Mode Hanya Lihat!</span> Anda sedang melihat data untuk tahun ajaran yang tidak aktif. Semua aksi dinonaktifkan.
+            </div>
+            @endif
+
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur supports-backdrop-blur:bg-white/60 border-b border-gray-200 py-3 mb-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    @php
+                        $canAddOrEdit = $school_uses_majors && $is_active_year;
+                    @endphp
                     <div class="inline-flex rounded-md shadow-sm" role="group">
-                        @if($is_vocational && $is_active_year)
-                            {{-- Hanya bisa diklik untuk SMK & Tahun Ajaran Aktif --}}
-                            <button id="btnCreate" type="button" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-gray-200 rounded-l-lg hover:bg-blue-700">Tambah Jurusan</button>
-                        @else
-                            <button class="px-4 py-2 text-sm font-medium text-white bg-gray-400 rounded-l-lg cursor-not-allowed" disabled title="Tambah Jurusan hanya untuk SMK di tahun ajaran aktif">Tambah Jurusan</button>
-                        @endif
-                        
-                        <button id="btnEdit" type="button" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border-t border-b border-gray-200 hover:bg-indigo-700 -ml-px disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>Edit</button>
-                        <button id="btnDelete" type="button" class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-gray-200 rounded-r-lg hover:bg-red-700 -ml-px disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>Hapus</button>
+                        <button id="btnCreate" type="button" class="px-4 py-2 text-sm font-medium text-white rounded-l-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50" 
+                            @if(!$canAddOrEdit) 
+                                disabled 
+                                title="Tambah Jurusan hanya untuk SMA/MA/SMK/MAK di tahun ajaran aktif" 
+                            @endif
+                        >
+                            Tambah
+                        </button>
+                        <button id="btnEdit" type="button" class="px-4 py-2 text-sm font-medium text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-50" disabled>Edit</button>
+                        <button id="btnDelete" type="button" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-r-lg hover:bg-red-700 disabled:opacity-50" disabled>Hapus</button>
                     </div>
-                    
-                    <a href="{{ route('admin.classes.index') }}" class="ml-auto bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 text-sm">Kembali ke Kelas</a>
+                    <a href="{{ route('admin.classes.index') }}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100">
+                        Kembali ke Kelas
+                    </a>
                 </div>
             </div>
 
-            <div class="mt-4 overflow-x-auto border rounded-lg">
+            {{-- Tampilan Tabel untuk Desktop --}}
+            <div class="hidden sm:block overflow-x-auto border rounded-lg">
                 <table class="min-w-full bg-white">
                     <thead class="bg-gray-100">
                         <tr>
@@ -45,21 +57,29 @@
                     </tbody>
                 </table>
             </div>
+
+            {{-- Tampilan Kartu untuk Mobile --}}
+            <div class="sm:hidden grid grid-cols-1 gap-4">
+                @php $no = 1; @endphp
+                @forelse ($majors as $major)
+                    <div class="major-row bg-white rounded-lg border p-4 cursor-pointer" data-id="{{ $major->id }}">
+                        <div class="font-bold">{{ $major->name }}</div>
+                        <div class="text-sm text-gray-600">Singkatan: {{ $major->short_name }}</div>
+                    </div>
+                @empty
+                    <div class="text-center py-6 col-span-1 bg-white rounded-lg border text-gray-500">
+                        Tidak ada data jurusan.
+                    </div>
+                @endforelse
+            </div>
+            
         </div>
     </div>
     
     {{-- Modal --}}
     <div id="formModal" class="fixed inset-0 bg-black/40 hidden z-50">
         <div class="bg-white max-w-lg mx-auto mt-24 rounded shadow-lg">
-            <div class="flex justify-between items-center p-4 border-b">
-                <h3 id="modalTitle" class="font-semibold text-lg"></h3>
-                <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-700">✕</button>
-            </div>
-            <div id="modalContent" class="p-6"></div>
-            <div class="flex justify-end p-4 bg-gray-50 border-t">
-                <button type="button" onclick="closeModal()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2">Batal</button>
-                <button id="btnSave" type="button" class="bg-blue-600 text-white px-4 py-2 rounded-md">Simpan</button>
-            </div>
+            {{-- Konten Modal akan diisi via AJAX --}}
         </div>
     </div>
 
@@ -67,7 +87,6 @@
 
 @push('scripts')
 <script>
-    // --- Variabel Global & Fungsi Helper ---
     const formModal = document.getElementById('formModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalContent = document.getElementById('modalContent');
@@ -83,10 +102,8 @@
         setTimeout(() => notificationDiv.classList.add('hidden'), 5000);
     }
 
-    // ✅ [PERBAIKAN] FUNGSI INI DITAMBAHKAN KEMBALI
     function initializeTomSelect() {
         const selectEl = document.getElementById('major-select');
-        // Jika elemen tidak ada (misal di form SMA), hentikan fungsi
         if (!selectEl || selectEl.tomselect) return;
 
         const isEdit = !!selectEl.dataset.editName;
@@ -95,7 +112,7 @@
             valueField: 'text',
             labelField: 'text',
             searchField: 'text',
-            create: true, // Izinkan pengguna membuat jurusan baru jika tidak ada di referensi
+            create: true,
             options: isEdit ? [{ text: selectEl.dataset.editName }] : [],
             items: isEdit ? [selectEl.dataset.editName] : [],
             load: async (query, callback) => {
@@ -111,17 +128,27 @@
     }
 
     async function openModal(title, url) {
-        modalTitle.textContent = title;
+        formModal.innerHTML = '<div class="bg-white max-w-lg mx-auto mt-24 rounded shadow-lg"><div class="p-6 text-center text-gray-500">Memuat form...</div></div>';
         formModal.classList.remove('hidden');
-        modalContent.innerHTML = '<p class="text-center py-8">Memuat...</p>';
         try {
             const response = await fetch(url, { headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
-            modalContent.innerHTML = await response.text();
-            
-            // ✅ [PERBAIKAN] Panggil fungsi Tom-Select setelah form berhasil dimuat
+            if (!response.ok) throw new Error('Gagal memuat form.');
+            const html = await response.text();
+            formModal.innerHTML = `
+                <div class="bg-white max-w-lg mx-auto mt-24 rounded shadow-lg">
+                    <div class="flex justify-between items-center p-4 border-b">
+                        <h3 class="font-semibold text-lg">${title}</h3>
+                        <button type="button" class="text-gray-500 hover:text-gray-700" data-action="close">✕</button>
+                    </div>
+                    <div class="p-6">${html}</div>
+                    <div class="flex justify-end p-4 bg-gray-50 border-t">
+                        <button type="button" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md mr-2" data-action="close">Batal</button>
+                        <button type="button" class="bg-blue-600 text-white px-4 py-2 rounded-md" data-action="save">Simpan</button>
+                    </div>
+                </div>`;
             initializeTomSelect();
         } catch (error) {
-            modalContent.innerHTML = '<p class="text-red-500 text-center py-8">Gagal memuat form.</p>';
+            formModal.querySelector('div div').innerHTML = `<p class="text-red-500 text-center py-8">${error.message}</p>`;
         }
     }
 
@@ -132,7 +159,7 @@
     async function handleFormSubmit() {
         const form = document.getElementById('majorForm');
         if (!form) return;
-        const btnSave = document.getElementById('btnSave');
+        const btnSave = formModal.querySelector('[data-action="save"]');
         btnSave.disabled = true;
         btnSave.textContent = 'Menyimpan...';
 
@@ -144,10 +171,10 @@
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Terjadi kesalahan.');
-            tableBody.innerHTML = data.table_html;
-            showNotification('success', data.message);
-            closeModal();
-            resetSelection();
+            
+            // Perlu merefresh halaman penuh untuk melihat kartu baru di mobile
+            window.location.reload(); 
+
         } catch (error) {
             const errorDiv = document.getElementById('form-error');
             if(errorDiv) {
@@ -160,7 +187,7 @@
         }
     }
 
-    async function handleDelete() {
+async function handleDelete() {
         if (!selectedRow || !confirm('Apakah Anda yakin ingin menghapus jurusan ini?')) return;
         try {
             const response = await fetch(`/admin/majors/${selectedRow.dataset.id}`, {
@@ -169,56 +196,61 @@
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Gagal menghapus.');
-            tableBody.innerHTML = data.table_html;
-            showNotification('success', data.message);
-            resetSelection();
+
+            window.location.reload();
+
         } catch (error) {
             showNotification('error', error.message);
         }
     }
 
     function resetSelection() {
-        if (selectedRow) selectedRow.classList.remove('bg-blue-100', 'font-semibold');
+        if (selectedRow) selectedRow.classList.remove('bg-blue-100', 'font-semibold', 'ring-2', 'ring-blue-500');
         selectedRow = null;
         document.getElementById('btnEdit').disabled = true;
         document.getElementById('btnDelete').disabled = true;
     }
 
-    // --- SCRIPT UTAMA HALAMAN ---
     document.addEventListener('DOMContentLoaded', function() {
         resetSelection();
 
         const metadata = document.getElementById('page-metadata').dataset;
         const isVocational = metadata.isVocational === 'true';
+        const usesMajors = metadata.usesMajors === 'true'; // <-- Variabel baru
         const isActiveYear = metadata.isActiveYear === 'true';
 
         document.body.addEventListener('click', function(e) {
             const clickedRow = e.target.closest('.major-row');
             if (clickedRow) {
-                if (selectedRow) selectedRow.classList.remove('bg-blue-100', 'font-semibold');
+                if (selectedRow) selectedRow.classList.remove('bg-blue-100', 'font-semibold', 'ring-2', 'ring-blue-500');
                 
                 if (selectedRow === clickedRow) {
                     resetSelection();
                 } else {
                     selectedRow = clickedRow;
-                    selectedRow.classList.add('bg-blue-100', 'font-semibold');
+                    selectedRow.classList.add('bg-blue-100', 'font-semibold', 'ring-2', 'ring-blue-500');
                     
-                    const canEditOrDelete = isVocational && isActiveYear;
+                    const canEditOrDelete = usesMajors && isActiveYear; // <-- Logika baru
+                    
                     document.getElementById('btnEdit').disabled = !canEditOrDelete;
                     document.getElementById('btnDelete').disabled = !canEditOrDelete;
-                    const disabledTitle = "Aksi hanya bisa dilakukan untuk jenjang SMK di tahun ajaran aktif.";
+                    
+                    const disabledTitle = "Aksi hanya bisa dilakukan untuk jenjang (SMA/MA/SMK/MAK) di tahun ajaran aktif.";
+                    
                     document.getElementById('btnEdit').title = canEditOrDelete ? '' : disabledTitle;
                     document.getElementById('btnDelete').title = canEditOrDelete ? '' : disabledTitle;
                 }
                 return;
             }
 
-            const targetId = e.target.id;
-            if (targetId === 'btnCreate') openModal('Tambah Jurusan Baru', '{{ route('admin.majors.create') }}');
-            if (targetId === 'btnEdit') { if(selectedRow) openModal('Edit Jurusan', `/admin/majors/${selectedRow.dataset.id}/edit`); }
-            if (targetId === 'btnDelete') handleDelete();
-            if (targetId === 'btnSave') handleFormSubmit();
-            if (targetId === 'btnCancel' || e.target.closest('#closeModal')) closeModal();
+            const action = e.target.id || e.target.dataset.action;
+            switch (action) {
+                case 'btnCreate': openModal('Tambah Jurusan Baru', '{{ route('admin.majors.create') }}'); break;
+                case 'btnEdit': if(selectedRow) openModal('Edit Jurusan', `/admin/majors/${selectedRow.dataset.id}/edit`); break;
+                case 'btnDelete': handleDelete(); break;
+                case 'save': handleFormSubmit(); break;
+                case 'close': closeModal(); break;
+            }
         });
     });
 </script>

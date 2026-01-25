@@ -1,12 +1,9 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
 if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
 if (!\defined('PHP_BOLT_KEY')) {
     $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
     \define('PHP_BOLT_KEY', $env);
 }
 return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##trYaDRkRHxwNDxHM7RwcCPkbEBEYH+e2tiEfEcz1GBghGRUaDSARCPANIA0ODR8RCPEYGx0hERogCPINDyAbHhURHwj0DR/yDQ8gGx4l57YhHxHM9RgYIRkVGg0gEQjwDSANDg0fEQjxGBsdIREaIAj5GxARGOe2tg8YDR8fzPwcEA7+ERMVHyAeDSAVGxrMESQgERoQH8z5GxARGLYntszMzMwhHxHM9A0f8g0PIBseJee2tszMzMwcHhsgEQ8gERDM0BIVGBgNDhgRzOnMB7bMzMzMzMzMzNMfICEQERogCxUQ09i2zMzMzMzMzMzTGQ0WGx4LFRDT2LbMzMzMzMzMzNMcDSUZERogCxUQ09i2zMzMzMzMzMzTHhETFR8gHg0gFRsaCxohGQ4RHtPYtszMzMwJ57a2zMzMzBwhDhgVD8wSIRoPIBUbGswfICEQERog1NW2zMzMzCe2zMzMzMzMzMweESAhHhrM0CAUFR/Z6g4RGBsaEx8AG9T/ICEQERog5uYPGA0fH9XntszMzMwptrbMzMzMHCEOGBUPzBIhGg8gFRsazBkNFhse1NW2zMzMzCe2zMzMzMzMzMweESAhHhrM0CAUFR/Z6g4RGBsaEx8AG9T5DRYbHubmDxgNHx/V57bMzMzMKba2zMzMzBwhDhgVD8wSIRoPIBUbGswcDSUZERog1NW2zMzMzCe2zMzMzMzMzMweESAhHhrM0CAUFR/Z6g4RGBsaEx8AG9T8DSUZERog5uYPGA0fH9XntszMzMwptik=
+##!!!##tLQYCxcPHRoLDQ/K6xoaBvcZDg8WHeW0tB8dD8rzFhYfFxMYCx4PBu4LHgsMCx0PBu8WGRsfDxgeBvALDR4ZHBMPHQbyCx3wCw0eGRwj5bQfHQ/K8xYWHxcTGAseDwbuCx4LDAsdDwbvFhkbHw8YHgb3GQ4PFuW0tA0WCx0dyvoaDgz8DxETHR4cCx4TGRjKDyIeDxgOHcr3GQ4PFrQltMrKysofHQ/K8gsd8AsNHhkcI+W0tMrKysoaHBkeDw0eDw7KzhATFhYLDBYPyufKBbTKysrKysrKytEdHh8ODxgeCRMO0da0ysrKysrKysrRFwsUGRwJEw7R1rTKysrKysrKytEaCyMXDxgeCRMO0da0ysrKysrKysrRHA8REx0eHAseExkYCRgfFwwPHNHWtMrKysoH5bS0ysrKyhofDBYTDcoQHxgNHhMZGModHh8ODxge0tO0ysrKyiW0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdL9Hh8ODxge5OQNFgsdHdPltMrKysontLTKysrKGh8MFhMNyhAfGA0eExkYyhcLFBkc0tO0ysrKyiW0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdL3CxQZHOTkDRYLHR3T5bTKysrKJ7S0ysrKyhofDBYTDcoQHxgNHhMZGMoaCyMXDxge0tO0ysrKyiW0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdL6CyMXDxge5OQNFgsdHdPltMrKysontCc=

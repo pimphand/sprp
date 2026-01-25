@@ -1,0 +1,9 @@
+#sidebarContainer,
+#sidebarToggle,
+#secondaryToolbarToggle {
+    display: none !important;
+}
+
+#viewerContainer {
+    left: 0 !important;
+}

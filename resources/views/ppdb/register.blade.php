@@ -53,11 +53,18 @@
                                 </div>
                                 {{-- ✅ FIELD BARU: PILIHAN JURUSAN --}}
                                 <div class="md:col-span-2">
-                                    <label for="major_choice_id" class="block text-sm font-medium text-gray-700">Pilihan Jurusan yang Diminati</label>
-                                    <select id="major_choice_id" name="major_choice_id" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm" required>
+                                    <label for="major_id" class="block text-sm font-medium text-gray-700">
+                                        Pilihan Jurusan yang Diminati
+                                        @if($requiresMajor)
+                                            <span class="text-red-600">*</span>
+                                        @else
+                                            <span class="text-xs text-gray-500">(Opsional)</span>
+                                        @endif
+                                    </label>
+                                    <select id="major_id" name="major_id" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm" @if($requiresMajor) required @endif>
                                         <option value="">-- Pilih Jurusan --</option>
                                         @foreach ($majors as $major)
-                                            <option value="{{ $major->id }}" @selected(old('major_choice_id') == $major->id)>{{ $major->name }}</option>
+                                            <option value="{{ $major->id }}" @selected(old('major_id') == $major->id)>{{ $major->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>

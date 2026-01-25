@@ -47,6 +47,13 @@ return [
             'report' => false,
         ],
 
+        'private' => [
+        'driver' => 'local',              // Gunakan driver 'local' (simpan di server)
+        'root' => storage_path('app/private'), // Tentukan folder penyimpanannya
+        'visibility' => 'private',        // Atur agar tidak bisa diakses via web
+        'throw' => false,                 // Jangan lempar exception jika file tidak ada
+         ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

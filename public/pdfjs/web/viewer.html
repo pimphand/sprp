@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pratinjau Dokumen PDF</title>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        body {
+            background: #f3f4f6;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+#viewerContainer {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;   /* ⬅ cegah scroll horizontal */
+    background: #e5e7eb;
+    padding: 16px;
+    box-sizing: border-box;
+}
+        .page-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        canvas {
+            background: #ffffff;
+            box-shadow: 0 0 6px rgba(0,0,0,0.15);
+            display: block;
+        }
+    </style>
+
+    <!-- Pakai PDF.js dari CDN saja, simpel -->
+    <script src="{{ asset('pdfjs/build/pdf.min.js') }}"></script>
+</head>
+<body>
+<div id="viewerContainer"></div>
+
+<script>
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const url = params.get('file');
+
+        const container = document.getElementById('viewerContainer');
+
+        if (!url) {
+            container.innerHTML =
+                '<p style="text-align:center;color:#6b7280;">Tidak ada file PDF yang diberikan.</p>';
+            return;
+        }
+
+        // Worker PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            '{{ asset('pdfjs/build/pdf.worker.min.js') }}';
+
+pdfjsLib.getDocument(url).promise
+    .then(async function (pdf) {
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+
+            // Lebar area tampilan di dalam viewer (dikurangi padding)
+            const availableWidth = container.clientWidth - 32; // 16px kiri + 16px kanan
+
+            // Viewport tanpa scale: hanya untuk tahu ukuran asli
+            const baseViewport = page.getViewport({
+                scale: 1,
+                rotation: page.rotate
+            });
+
+            // Scale supaya lebar halaman pas dengan lebar container
+            let scale = availableWidth / baseViewport.width;
+
+            // (opsional) batasi scale maksimum biar nggak terlalu “zoom in” di layar besar
+            const maxScale = 1.6;
+            if (scale > maxScale) {
+                scale = maxScale;
+            }
+
+            const viewport = page.getViewport({
+                scale: scale,
+                rotation: page.rotate
+            });
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'page-wrapper';
+
+            const canvas  = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width  = viewport.width;
+            canvas.height = viewport.height;
+
+            // CSS: biar selalu menyesuaikan lebar wrapper
+            canvas.style.width  = '100%';
+            canvas.style.height = 'auto';
+
+            wrapper.appendChild(canvas);
+            container.appendChild(wrapper);
+
+            page.render({
+                canvasContext: context,
+                viewport: viewport
+            });
+        }
+    })
+
+            .catch(function (err) {
+                console.error(err);
+                container.innerHTML =
+                    '<p style="text-align:center;color:#b91c1c;">Gagal memuat PDF.</p>';
+            });
+    })();
+</script>
+</body>
+</html>

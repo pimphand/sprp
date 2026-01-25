@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg-px-8">
+    <div class="py-0">
+        <div class="max-w-4xl mx-auto sm:px-2 lg-px-2">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <div class="mb-6 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-800">

@@ -1,0 +1,9 @@
+<?php
+if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
+if (!\defined('PHP_BOLT_KEY')) {
+    $env = \getenv('PHP_BOLT_KEY');
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
+    \define('PHP_BOLT_KEY', $env);
+}
+return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
+##!!!##t7S3tBgLFw8dGgsND8rrGhoG9xkODxYd5be0t7QfHQ/K8xYWHxcTGAseDwbuCx4LDAsdDwbvFhkbHw8YHgbwCw0eGRwTDx0G8gsd8AsNHhkcI+W3tB8dD8rzFhYfFxMYCx4PBu4LHgsMCx0PBu8WGRsfDxgeBvcZDg8W5be0Hx0PyvMWFh8XExgLHg8G7gseCwwLHQ8G7xYZGx8PGB4G/A8WCx4TGRgdBuwPFhkYER3+GeW3tLe0DRYLHR3K/Q0SDw4fFg/vGB4cI8oPIh4PGA4dyvcZDg8Wt7Qlt7TKysrKHx0PyvILHfALDR4ZHCPlt7S3tMrKysoaHBkeDw0eDw7KzhATFhYLDBYPyufKBbe0ysrKysrKysrRHQ0SDw4fFg8JHQ8eCRMO0da3tMrKysrKysrK0R0eHw4PGB4JDRYLHR0JEw7R1re0ysrKysrKysrRDRYLHR0JHR8MFA8NHgkTDtHWt7TKysrKysrKytEeDwsNEg8cCRMO0dbK2dnKmklTX8oeCxcMCxIVCxi3tMrKysrKysrK0SEPDxUOCyPR1re0ysrKysrKysrRGg8cExkOCR0eCxwe0da3tMrKysrKysrK0RoPHBMZDgkdGgsY0da3tMrKysrKysrK0RwZGRfR1re0ysrKygflt7S3tMrKysoaHwwWEw3KEB8YDR4TGRjKHQ0SDw4fFg/9Dx7S0+TK7A8WGRgRHf4Zt7TKysrKJbe0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdL9DRIPDh8WD/0PHuTkDRYLHR3T5be0ysrKyie3tLe0ysrKyhofDBYTDcoQHxgNHhMZGModHh8ODxge7RYLHR3S0+TK7A8WGRgRHf4Zt7TKysrKJbe0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdL9Hh8ODxge7RYLHR3k5A0WCx0d0+W3tMrKysont7S3tMrKysoaHwwWEw3KEB8YDR4TGRjKDRYLHR39HwwUDw0e0tPkyuwPFhkYER3+Gbe0ysrKyiW3tMrKysrKysrKHA8eHxwYys4eEhMd1+gMDxYZGBEd/hnS7RYLHR39HwwUDw0e5OQNFgsdHdPlt7TKysrKJ7e0t7TKysrKGh8MFhMNyhAfGA0eExkYyh4PCw0SDxzS0+TK7A8WGRgRHf4Zt7TKysrKJbe0ysrKysrKysocDx4fHBjKzh4SEx3X6AwPFhkYER3+GdLvFxoWGSMPD+TkDRYLHR3WytEeDwsNEg8cCRMO0dPlt7TKysrKJ7e0J7e0

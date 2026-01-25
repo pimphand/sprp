@@ -168,9 +168,9 @@ $transport_options = ['Jalan Kaki', 'Ojek', 'Angkutan Umum', 'Sepeda Motor', 'Se
                 </div>
                 <div class="lg:col-span-5">
                     <label class="block text-sm">Jenis Tinggal</label>
-                    <select name="residence_type" class="mt-0 w-full rounded-md border-gray-300">
+                    <select name="residence" class="mt-0 w-full rounded-md border-gray-300">
                         @foreach ($residence_options as $option)
-                        <option value="{{ $option }}" @selected(old('residence_type', $student->residence_type) == $option)>{{ $option }}</option>
+                        <option value="{{ $option }}" @selected(old('residence', $student->residence) == $option)>{{ $option }}</option>
                         @endforeach
                     </select>
                 </div>

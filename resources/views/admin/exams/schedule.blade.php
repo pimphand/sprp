@@ -12,6 +12,7 @@
         $destroyOneUrlBase = $isCurriculumContext ? '' : rtrim(route('admin.exams.schedule.destroyOne', [$exam, 0]), '0');
         
         // ▼▼▼ BACA STATE DARI URL SAAT HALAMAN DILOAD ▼▼▼
+        $isEnded = \Carbon\Carbon::now()->gt(\Carbon\Carbon::parse($exam->end_date));
         $initialDay = request('day', '');
         $initialPage = request('page', 1);
     @endphp
@@ -24,9 +25,8 @@
     @endunless
 
     <div
-        class="bg-white p-6 shadow-sm sm:rounded-lg"
-        x-data="scheduleFilter('{{ $filterUrl }}', {{ json_encode($schedules) }}, '{{ $destroyOneUrlBase }}', '{{ $initialDay }}', {{ $initialPage }})"
-    >
+ class="bg-white p-6 shadow-sm sm:rounded-lg"
+  x-data="scheduleFilter('{{ $filterUrl }}', {{ json_encode($schedules) }}, '{{ $destroyOneUrlBase }}', '{{ $initialDay }}', {{ $initialPage }}, {{ $isEnded ? 'true' : 'false' }})">
         @if(session('success_html'))
             <div class="p-4 mb-4 bg-green-50 text-green-800 rounded-lg shadow-sm">
                 {!! session('success_html') !!}
@@ -54,49 +54,74 @@
                    class="px-4 py-2 bg-gray-200 text-gray-800 text-sm font-semibold rounded-md hover:bg-gray-300">
                     &larr; Kembali
                 </a>
-
+                @if($isEnded)
+                <div class="mb-3 p-2 inline-flex items-center gap-2 rounded bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2zm1 5h-2v7h2V7zm0 8h-2v2h2v-2z"/></svg>
+                    Ujian telah berakhir — semua aksi dinonaktifkan
+                </div>
+                @endif
                 {{-- Tombol-tombol di sisi kanan --}}
                 <div class="flex items-center gap-4">
-                    <div x-data="{ showImport: false }" class="relative">
-                        <button @click="showImport = !showImport"
-                                class="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-md hover:bg-green-700">
-                            Impor Jadwal dari Excel
-                        </button>
+    {{-- Impor --}}
+    <div x-data="{ showImport: false }" class="relative">
+        <button
+            @click="if (!{{ $isEnded ? 'true' : 'false' }}) showImport = !showImport"
+            class="px-4 py-2 text-sm font-semibold rounded-md
+                   {{ $isEnded ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700' }}"
+            {{ $isEnded ? 'disabled aria-disabled=true title=Ujian+telah+berakhir' : '' }}>
+            Impor Jadwal dari Excel
+        </button>
 
-                        <div x-show="showImport" @click.away="showImport = false" x-cloak
-                             class="absolute right-0 mt-2 bg-white border p-4 rounded-lg shadow-lg w-80 z-20">
-                            <form action="{{ route($routePrefix.'.exams.schedule.import', $exam) }}"
-                                  method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <label class="block text-sm font-medium mb-2">Unggah File Jadwal</label>
-                                <input type="file" name="schedule_file" required class="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-                                <button type="submit"
-                                        class="mt-3 w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-semibold">
-                                    Proses Impor
-                                </button>
-                                <p class="text-xs mt-2 text-gray-500">
-    <a href="{{ route($routePrefix.'.exams.schedule.export', $exam) }}"  // <-- PASTIKAN MEMANGGIL .export
-       class="text-indigo-600 font-bold hover:underline">
-        Unduh template
-    </a> untuk format yang benar.
-</p>
-                                </p>
-                            </form>
-                        </div>
-                    </div>
-
-                    @unless($isCurriculumContext)
-                    <form action="{{ route('admin.exams.schedule.destroyAll', $exam) }}" method="POST" onsubmit="return confirm('Anda yakin ingin menghapus SEMUA jadwal untuk acara ujian ini? Tindakan ini tidak bisa dibatalkan.');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-md hover:bg-red-700" title="Hapus semua jadwal yang sudah ada">
-                            Hapus Semua Jadwal
-                        </button>
-                    </form>
-                    @endunless
-                </div>
-            </div>
+        {{-- Dropdown impor hanya muncul kalau belum berakhir --}}
+        @if(!$isEnded)
+        <div x-show="showImport" @click.away="showImport = false" x-cloak
+             class="absolute right-0 mt-2 bg-white border p-4 rounded-lg shadow-lg w-80 z-20">
+            <form action="{{ route($routePrefix.'.exams.schedule.import', $exam) }}"
+                  method="POST" enctype="multipart/form-data">
+                @csrf
+                <label class="block text-sm font-medium mb-2">Unggah File Jadwal</label>
+                <input type="file" name="schedule_file" required
+                       class="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                <button type="submit"
+                        class="mt-3 w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-semibold">
+                    Proses Impor
+                </button>
+                <p class="text-xs mt-2 text-gray-500">
+                    <a href="{{ route($routePrefix.'.exams.schedule.export', $exam) }}"
+                       class="text-indigo-600 font-bold hover:underline">
+                        Unduh template
+                    </a> untuk format yang benar.
+                </p>
+            </form>
         </div>
+        @endif
+    </div>
+
+    {{-- Hapus semua jadwal (admin saja) --}}
+    @unless($isCurriculumContext)
+        @if(!$isEnded)
+        <form action="{{ route('admin.exams.schedule.destroyAll', $exam) }}" method="POST"
+              onsubmit="return confirm('Anda yakin ingin menghapus SEMUA jadwal untuk acara ujian ini? Tindakan ini tidak bisa dibatalkan.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit"
+                    class="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-md hover:bg-red-700"
+                    title="Hapus semua jadwal yang sudah ada">
+                Hapus Semua Jadwal
+            </button>
+        </form>
+        @else
+        <button type="button"
+                class="px-4 py-2 bg-gray-300 text-gray-500 text-sm font-semibold rounded-md cursor-not-allowed"
+                disabled title="Ujian telah berakhir">
+            Hapus Semua Jadwal
+        </button>
+        @endif
+    @endunless
+</div>
+</div>
+</div>
+
 
         {{-- BAGIAN JADWAL SAAT INI --}}
         <div class="mt-4">
@@ -125,9 +150,9 @@
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu</th>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
-                            @unless($isCurriculumContext)
+                           @if(!$isCurriculumContext && !$isEnded)
                                 <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
-                            @endunless
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200 text-sm">
@@ -144,14 +169,14 @@
                                 <td class="px-4 py-3" x-text="`${formatTime(schedule.start_time)} - ${formatTime(schedule.end_time)}`"></td>
                                 <td class="px-4 py-3 font-medium" x-text="schedule.subject_name"></td>
                                 <td class="px-4 py-3" x-text="schedule.student_class ? schedule.student_class.name : 'Semua Kelas'"></td>
-                                @unless($isCurriculumContext)
+                                @if(!$isCurriculumContext && !$isEnded)
                                     <td class="px-4 py-3">
                                         <button @click="confirmDelete(schedule.id)"
                                                 class="text-red-600 hover:text-red-800 text-sm font-medium">
                                             Hapus
                                         </button>
                                     </td>
-                                @endunless
+                                    @endif
                             </tr>
                         </template>
                     </tbody>
@@ -174,14 +199,15 @@
 
     @push('scripts')
     <script>
-    function scheduleFilter(baseUrl, initialSchedules, destroyUrlBase, initialDay, initialPage) {
-        return {
-            schedules: Array.isArray(initialSchedules) ? initialSchedules : [],
-            destroyUrlBase: destroyUrlBase,
-            selectedDay: '',
-            isLoading: false,
-            currentPage: 1,
-            perPage: 15,
+    function scheduleFilter(baseUrl, initialSchedules, destroyUrlBase, initialDay, initialPage, ended=false) {
+  return {
+    schedules: Array.isArray(initialSchedules) ? initialSchedules : [],
+    destroyUrlBase,
+    selectedDay: '',
+    isLoading: false,
+    currentPage: 1,
+    perPage: 15,
+    ended: !!ended,
             
             init() {
                 // Set state awal dari parameter yang dikirim dari Blade
@@ -231,8 +257,9 @@
                 }
             },
             
-            confirmDelete(scheduleId) {
-                if (confirm('Anda yakin ingin menghapus jadwal ini?')) {
+             confirmDelete(scheduleId) {
+            if (this.ended) { return; } // ujian berakhir → tidak ada aksi
+            if (confirm('Anda yakin ingin menghapus jadwal ini?')) {
                     const form = document.getElementById('deleteScheduleForm');
                     if (form && this.destroyUrlBase) {
                         // Hapus input lama jika ada, untuk menghindari duplikasi

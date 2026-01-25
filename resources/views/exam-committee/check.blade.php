@@ -6,13 +6,32 @@
         <p class="text-sm text-gray-600">Ujian: {{ $exam->name }}</p>
     </x-slot>
 
+    @php
+    $now        = \Illuminate\Support\Carbon::now();
+    $ended      = \Illuminate\Support\Carbon::parse($exam->end_date)->endOfDay()->lt($now);
+    $isPanitia  = auth()->user()?->hasRole('panitia_ujian');
+    $isReadOnly = $isPanitia && $ended; // readonly bila panitia & ujian sudah berakhir
+@endphp
+
     {{-- Inisialisasi Alpine --}}
     <div class="space-y-6"
          x-data="{
-            agreementModalOpen: false,
-            fromDispensation: false,
-            openAgreement(disp=false){ this.fromDispensation = !!disp; this.agreementModalOpen = true; }
-         }">
+    agreementModalOpen: false,
+    fromDispensation: false,
+    isReadOnly: {{ $isReadOnly ? 'true' : 'false' }},
+    openAgreement(disp=false){
+        if(this.isReadOnly) return;
+        this.fromDispensation = !!disp; this.agreementModalOpen = true;
+    }
+}">
+
+        {{-- Banner readonly --}}
+        @if($isReadOnly)
+            <div class="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg">
+                Mode baca saja: Masa ujian sudah berakhir (akhir {{ \Carbon\Carbon::parse($exam->end_date)->isoFormat('D MMMM YYYY') }}).
+                Aksi penyimpanan/rujukan/perjanjian dinonaktifkan untuk panitia.
+            </div>
+        @endif
 
         {{-- Flash messages --}}
         @if(session('success'))
@@ -27,22 +46,23 @@
         @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
             {{-- KOLOM KIRI: FORM & AKSI --}}
             <div class="lg:col-span-2 bg-white p-6 shadow-sm rounded-lg">
                 {{-- Form Utama: Non-Keuangan --}}
-                <form method="POST" action="{{ route('exam-committee.check.store', ['exam' => $exam, 'student' => $student]) }}">
+                <form method="POST"
+                      action="{{ $isReadOnly ? '#' : route('exam-committee.check.store', ['exam' => $exam, 'student' => $student]) }}"
+                      onsubmit="{{ $isReadOnly ? 'return false;' : '' }}">
                     @csrf
 
-                    <h3 class="text-lg font-semibold border-b pb-2 mb-4">Syarat Non-Keuangan (Verifikasi Panitia)</h3>
+                    <h3 class="text-lg font-semibold border-b pb-2 mb-4">
+                        Syarat Non-Keuangan (Verifikasi Panitia)
+                    </h3>
 
-                    @php
-                        $nonFinanceReqs = $requirements->where('type', '!=', 'finance');
-                    @endphp
+                    @php $nonFinanceReqs = $requirements->where('type', '!=', 'finance'); @endphp
 
                     @forelse($nonFinanceReqs as $req)
                         @php
-                            $checked = (bool) old('requirements.'.$req->id, $existingChecks->get($req->id));
+                            $checked  = (bool) old('requirements.'.$req->id, $existingChecks->get($req->id));
                             $notesVal = old('notes.'.$req->id, $existingChecks->firstWhere('requirement_id', $req->id)->notes ?? '');
                         @endphp
                         <div class="p-4 border rounded-md mb-3 bg-gray-50">
@@ -52,12 +72,14 @@
                                 <label class="inline-flex items-center">
                                     <input type="radio" name="requirements[{{ $req->id }}]" value="1"
                                            @checked($checked)
+                                           {{ $isReadOnly ? 'disabled' : '' }}   {{-- READONLY --}}
                                            class="h-5 w-5 text-green-600 border-gray-300 focus:ring-green-500">
                                     <span class="ml-2 text-green-700 font-semibold">Terpenuhi</span>
                                 </label>
                                 <label class="inline-flex items-center">
                                     <input type="radio" name="requirements[{{ $req->id }}]" value="0"
                                            @checked(!$checked)
+                                           {{ $isReadOnly ? 'disabled' : '' }}   {{-- READONLY --}}
                                            class="h-5 w-5 text-red-600 border-gray-300 focus:ring-red-500">
                                     <span class="ml-2 text-red-700 font-semibold">Tidak Terpenuhi</span>
                                 </label>
@@ -68,6 +90,7 @@
                                 <input type="text"
                                        name="notes[{{ $req->id }}]"
                                        value="{{ $notesVal }}"
+                                      {{ $isReadOnly ? 'readonly' : '' }}   {{-- READONLY --}}
                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500"
                                        placeholder="Misal: Kehadiran 85%">
                             </div>
@@ -77,11 +100,16 @@
                     @endforelse
 
                     <div class="mt-8 pt-6 border-t flex justify-between items-center">
-                        <a href="{{ route('exam-committee.students', $exam) }}" class="text-sm text-gray-600 hover:underline">
+                        <a href="{{ route('exam-committee.students', ['exam' => $exam->id, 'ctx' => 'committee']) }}"
+                           class="text-sm text-gray-600 hover:underline">
                             &larr; Kembali ke Daftar Siswa
                         </a>
+
+                        {{-- Tombol simpan dimatikan saat readonly --}}
                         <button type="submit"
-                                class="px-6 py-2 bg-indigo-600 text-white font-bold rounded-lg shadow hover:bg-indigo-700">
+                                @disabled($isReadOnly)
+                                title="{{ $isReadOnly ? 'Masa ujian berakhir — tidak bisa menyimpan.' : '' }}"
+                                class="px-6 py-2 {{ $isReadOnly ? 'bg-gray-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700' }} text-white font-bold rounded-lg shadow">
                             Simpan Verifikasi
                         </button>
                     </div>
@@ -125,11 +153,20 @@
                             <p class="text-sm text-blue-700 mb-3">
                                 Siswa ini telah disetujui oleh Kepala Sekolah. Silakan buat surat perjanjian sebagai syarat final.
                             </p>
-                            <button type="button"
-                                    @click="openAgreement(true)"
-                                    class="px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700">
-                                Buat Surat Perjanjian (Dispensasi)
-                            </button>
+
+                            @if(!$isReadOnly)
+                                <button type="button"
+                                        @click="openAgreement(true)"
+                                        class="px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700">
+                                    Buat Surat Perjanjian (Dispensasi)
+                                </button>
+                            @else
+                                <button type="button" disabled
+                                        class="px-4 py-2 bg-gray-300 text-white rounded-md cursor-not-allowed"
+                                        title="Masa ujian berakhir — hanya baca.">
+                                    Buat Surat Perjanjian (Dispensasi)
+                                </button>
+                            @endif
                         </div>
 
                     @else
@@ -146,21 +183,34 @@
                             @if(!$override)
                                 <p class="text-sm mb-4 text-yellow-700">Pilih tindakan untuk siswa ini:</p>
                                 <div class="flex items-start gap-4">
-                                    <button type="button"
-                                            @click="openAgreement(false)"
-                                            class="px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700">
-                                        Buat Surat Perjanjian
-                                    </button>
+                                    @if(!$isReadOnly)
+                                        <button type="button"
+                                                @click="openAgreement(false)"
+                                                class="px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700">
+                                            Buat Surat Perjanjian
+                                        </button>
 
-                                    <form method="POST"
-                                          action="{{ route('exam-committee.refer.store', ['exam' => $exam, 'student' => $student]) }}"
-                                          onsubmit="return confirm('Anda yakin ingin merujuk siswa ini ke Kepala Sekolah?')">
-                                        @csrf
-                                        <button type="submit"
-                                                class="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 hover:bg-indigo-100">
+                                        <form method="POST"
+                                              action="{{ route('exam-committee.refer.store', ['exam' => $exam, 'student' => $student]) }}"
+                                              onsubmit="return confirm('Anda yakin ingin merujuk siswa ini ke Kepala Sekolah?')">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 hover:bg-indigo-100">
+                                                Rujuk ke Kepala Sekolah
+                                            </button>
+                                        </form>
+                                    @else
+                                        <button type="button" disabled
+                                                class="px-4 py-2 bg-gray-300 text-white rounded-md cursor-not-allowed"
+                                                title="Masa ujian berakhir — hanya baca.">
+                                            Buat Surat Perjanjian
+                                        </button>
+                                        <button type="button" disabled
+                                                class="px-4 py-2 bg-gray-200 text-gray-500 rounded-md border cursor-not-allowed"
+                                                title="Masa ujian berakhir — hanya baca.">
                                             Rujuk ke Kepala Sekolah
                                         </button>
-                                    </form>
+                                    @endif
                                 </div>
                             @endif
                         </div>
@@ -198,7 +248,8 @@
             </div>
         </div>
 
-        {{-- MODAL: Buat Surat Perjanjian (biasa / dispensasi) --}}
+        {{-- MODAL: Buat Surat Perjanjian (disembunyikan saat readonly) --}}
+        @unless($isReadOnly)
         <div x-show="agreementModalOpen" x-cloak
              class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
              @click.self="agreementModalOpen=false">
@@ -210,7 +261,6 @@
 
                 <form method="POST" action="{{ route('exam-committee.agreement.store', ['exam' => $exam, 'student' => $student]) }}">
                     @csrf
-                    {{-- kunci: kirim flag apakah dari dispensasi --}}
                     <input type="hidden" name="from_dispensation" :value="fromDispensation ? 1 : 0">
 
                     <div class="space-y-4">
@@ -254,5 +304,6 @@
                 </form>
             </div>
         </div>
+        @endunless
     </div>
 </x-app-layout>

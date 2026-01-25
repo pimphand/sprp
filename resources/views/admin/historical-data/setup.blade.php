@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
 
-    <div class="space-y-8">
+    <div class="space-y-2">
             @if(!$is_active_year)
             <div class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50" role="alert">
               <span class="font-medium">Mode Hanya Lihat!</span> Anda harus berada di tahun ajaran aktif untuk bisa mengubah data historis.
@@ -27,14 +27,17 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="grid grid-cols-1 @if($usesMajors) md:grid-cols-2 @endif gap-8">
+            {{-- ▲▲▲ JADIKAN 1 KOLOM JIKA TIDAK PAKAI JURUSAN ▲▲▲ --}}
+
                 {{-- BAGIAN 2.A: Impor Jurusan --}}
+                {{-- ▼▼▼ TAMBAHKAN KONDISI @if INI ▼▼▼ --}}
+                @if($usesMajors)
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
                         <h3 class="text-lg font-semibold border-b pb-2 mb-4">Langkah 2.A: Impor Jurusan (Opsional)</h3>
                         <p class="text-sm text-gray-600 mb-4">Unggah file Excel berisi daftar jurusan. Langkah ini bisa dilewati jika daftar jurusan sama seperti yang sudah ada di sistem.</p>
                         
-                        {{-- Keterangan format file --}}
                         <div class="mb-4 text-xs text-gray-600 bg-gray-50 p-3 rounded-md border">
                             <p class="font-semibold mb-1">Header Wajib di file Excel:</p>
                             <ul class="list-disc list-inside pl-2">
@@ -56,9 +59,14 @@
                         </form>
                     </div>
                 </div>
+                @endif
+                {{-- ▲▲▲ AKHIR KONDISI @if ▲▲▲ --}}
+
 
                 {{-- BAGIAN 2.B: Impor Kelas --}}
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                {{-- ▼▼▼ BUAT KOLOM INI PENUH JIKA TIDAK PAKAI JURUSAN ▼▼▼ --}}
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg @if(!$usesMajors) md:col-span-2 @endif">
+                {{-- ▲▲▲ AKHIR PERUBAHAN ▲▲▲ --}}
                     <div class="p-6 text-gray-900">
                         <h3 class="text-lg font-semibold border-b pb-2 mb-4">Langkah 2.B: Impor Kelas (Wajib)</h3>
                         <p class="text-sm text-gray-600 mb-4">Unggah file Excel berisi daftar kelas. Anda harus menyelesaikan langkah ini untuk bisa meregistrasikan siswa.</p>
@@ -66,11 +74,29 @@
                         {{-- Keterangan format file --}}
                         <div class="mb-4 text-xs text-gray-600 bg-gray-50 p-3 rounded-md border">
                             <p class="font-semibold mb-1">Header Wajib di file Excel:</p>
+                            {{-- ▼▼▼ INSTRUKSI DINAMIS UNTUK SEMUA JENJANG ▼▼▼ --}}
                             <ul class="list-disc list-inside pl-2">
-                                <li><code>nama_kelas</code> (contoh: X TKR 1)</li>
-                                <li><code>tingkat</code> (nilai: 10, 11, atau 12)</li>
-                                <li><code>jurusan</code> (nama lengkap, harus sama dengan data jurusan yang ada)</li>
+                                <li><code>nama_kelas</code> (contoh: X TKR 1, atau VII A, atau I A)</li>
+                                
+                                @switch($levelCode)
+                                    @case('SD')
+                                    @case('MI')
+                                        <li><code>tingkat</code> (nilai: 1, 2, 3, 4, 5, atau 6)</li>
+                                        @break
+                                    @case('SMP')
+                                    @case('MTS')
+                                        <li><code>tingkat</code> (nilai: 7, 8, atau 9)</li>
+                                        @break
+                                    @default 
+                                        {{-- Asumsi SMA/SMK/MA/MAK --}}
+                                        <li><code>tingkat</code> (nilai: 10, 11, 12, atau 13)</li>
+                                @endswitch
+                                
+                                @if($usesMajors)
+                                <li><code>jurusan</code> (Wajib diisi jika kelas punya jurusan. Harus sama persis dengan data jurusan di sistem. Kosongkan jika kelas umum).</li>
+                                @endif
                             </ul>
+                            {{-- ▲▲▲ AKHIR INSTRUKSI DINAMIS ▲▲▲ --}}
                         </div>
                         
                         <form action="{{ route('admin.historical-data.setup.import-classes') }}" method="POST" enctype="multipart/form-data">

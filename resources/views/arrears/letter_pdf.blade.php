@@ -48,25 +48,16 @@
             <p style="text-align: right;">Garut, {{ \Carbon\Carbon::now()->isoFormat('D MMMM YYYY') }}</p>
             
             <table>
-                <tr><td style="border:0; padding: 1px 0;"><strong>Nomor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> ...</td></tr>
+                <tr><td style="border:0; padding: 1px 0;"><strong>Nomor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $letter->number }}</td></tr>
                 <tr><td style="border:0; padding: 1px 0;"><strong>Lampiran :</strong> 1 (satu) lembar</td></tr>
                 <tr><td style="border:0; padding: 1px 0;"><strong>Perihal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> Pemberitahuan Tunggakan</td></tr>
             </table>
             <br>
             <p>Kepada Yth.</p>
             <p><strong>Bapak/Ibu Orang Tua/Wali dari:</strong></p>
-            <div class="student-info">
-                <table>
-                    <tr>
-                        <td>Nama Siswa</td>
-                        <td>: <strong>{{ $student->full_name }}</strong></td>
-                    </tr>
-                    <tr>
-                        <td>Kelas</td>
-                        <td>: <strong>{{ $currentEnrollment?->studentClass?->name ?? 'N/A' }}</strong></td>
-                    </tr>
-                </table>
-            </div>
+                <div class="student-info">
+                <p>{{ $student->full_name }} ({{ $currentEnrollment?->studentClass?->name ?? 'N/A' }}) </p>
+                </div>
             <p>di Tempat</p>
             <br>
             <p>Dengan hormat,</p>
@@ -104,14 +95,43 @@
             <p>Kami mohon kepada Bapak/Ibu Orang Tua/Wali Siswa untuk segera menyelesaikan administrasi tersebut. Pembayaran dapat dilakukan melalui petugas keuangan di sekolah.</p>
             <p>Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
             
-            <div class="signature-wrapper clearfix">
+    <div class="signature-wrapper clearfix">
                 <div class="signature">
                     <p>Hormat kami,</p>
                     <p>Kepala Sekolah</p>
-                    <div class="signature-space"></div>
+                    
+                    @if(!empty($school->public_url))
+                        <div style="height: 80px; margin: 5px 0;">
+                            <img src="{{ $qrCodeBase64 }}" style="height: 80px; width: auto;">
+                        </div>
+                        <p style="font-size: 9px; color: #555; margin-top: -5px;">Ditandatangani secara elektronik.</p>
+                    @else
+                        <div class="signature-space"></div>
+                    @endif
+
                     <p><strong><u>{{ $school->principal_name ?? '(Nama Kepala Sekolah)' }}</u></strong></p>
+                    
+                    @if(empty($school->public_url))
+                         <div style="position: absolute; bottom: 20px; left: 20px;">
+                             <img src="{{ $qrCodeBase64 }}" style="width: 50px; height: 50px;">
+                             <br><span style="font-size: 8px;">Internal Check</span>
+                         </div>
+                    @endif
                 </div>
             </div>
+            @if(!empty($validationUrl))
+                <div style="margin-top: 25px; font-size: 9pt; font-weight: bold; color: #333;">
+                    Informasi Validasi Dokumen
+                </div>
+                <div style="margin-top: 4px; font-size: 8pt; color: #555; line-height: 1.3;">
+                    Dokumen ini telah ditandatangani secara elektronik (<strong>TTE Lokal</strong>).
+                    Untuk memverifikasi keaslian dan integritas dokumen, lakukan pemindaian
+                    QR Code pada blok tanda tangan atau kunjungi halaman validasi berikut:
+                </div>
+                <div style="margin-top: 4px; font-size: 7pt; color: #777; font-family: monospace; word-break: break-all;">
+                    {{ $validationUrl }}
+                </div>
+            @endif
         </div>
     </div>
 </body>

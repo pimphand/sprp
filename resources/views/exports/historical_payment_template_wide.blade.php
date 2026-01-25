@@ -3,24 +3,18 @@
         <tr>
             <th>NIS</th>
             <th>Nama Siswa</th>
-            {{-- Tampilkan header LENGKAP dengan _id --}}
-            @foreach($headers as $headerKey)
-                <th>{{ $headerKey }}</th>
+            @foreach($headers as $header)
+                <th>{{ $header }}</th>
             @endforeach
         </tr>
     </thead>
     <tbody>
-        @foreach($studentsData as $data)
+        @foreach($studentsData as $row)
             <tr>
-                <td>{{ $data['student']->nis }}</td>
-                <td>{{ $data['student']->full_name }}</td>
-                @foreach($headers as $headerKey)
-                    @if($data['applicable_headers']->contains($headerKey))
-                        {{-- Tampilkan nilai apa adanya (bisa angka, bisa teks dengan tanda khusus) --}}
-                        <td>{{ $data['payment_values']->get($headerKey, 0) }}</td>
-                    @else
-                        <td>TIDAK WAJIB</td>
-                    @endif
+                <td>{{ $row['student']->nis }}</td>
+                <td>{{ $row['student']->full_name }}</td>
+                @foreach($headers as $key)
+                    <td>{{ $row['payment_values'][$key] ?? '-' }}</td>
                 @endforeach
             </tr>
         @endforeach

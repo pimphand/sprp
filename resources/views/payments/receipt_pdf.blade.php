@@ -168,17 +168,39 @@
 
         {{-- 3) FOOTER + NOMOR HALAMAN DI BAWAH QR --}}
         @if($loop->last)
-            @include('payments.partials._receipt_footer_full', [
-                'pageIndex'  => $pageIndex,
-                'totalPages' => $totalPages,
-            ])
+            <table class="sign-qr-table">
+                <tr>
+                    <td class="sign-left">
+                        <div>Diterima Oleh,</div>
+                        <div style="height:60px;"></div>
+                        <div class="font-bold">( {{ $officerNameWithTitle }} )</div>
+                    </td>
+                    <td class="qr-right">
+                        <img src="data:image/png;base64,{{ $qrImageBase64 }}" alt="QR Code">
+                    </td>
+                </tr>
+            </table>
+
+            @if(!empty($validationUrl))
+                <p class="note">
+                    Untuk memvalidasi keaslian bukti pembayaran ini, pindai QR di samping <br> atau buka: {{ $validationUrl }}
+                </p>
+            @else
+                <p class="note">
+                    Simpan bukti pembayaran ini dengan baik. Sekolah belum mengaktifkan halaman validasi daring.
+                </p>
+            @endif
+
+            <p class="text-right" style="font-size:9pt; margin-top:4px;">
+                Halaman {{ $pageIndex + 1 }} dari {{ $totalPages }}
+            </p>
         @else
-            @include('payments.partials._receipt_footer_simple', [
-                'pageIndex'  => $pageIndex,
-                'totalPages' => $totalPages,
-            ])
+            <p class="text-right" style="font-size:9pt; margin-top:20px;">
+                Halaman {{ $pageIndex + 1 }} dari {{ $totalPages }}
+            </p>
             <div class="page-break"></div>
         @endif
+
     @endforeach
 </main>
 </body>

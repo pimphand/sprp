@@ -2,57 +2,169 @@
     use Illuminate\Support\Facades\Auth;
     $user = Auth::user();
 
-    // --- Flags Peran ---
-    $isYayasan = $user?->hasRole('yayasan');
-    $isAdminSekolah = $user?->hasRole('admin_sekolah');
-    $isKepalaSekolah = $user?->hasRole('kepala_sekolah');
-    $isBendahara = $user?->hasRole('bendahara_sekolah');
-    $isStafKeuangan = $user?->hasRole('staf_keuangan');
-    $isPanitiaUjian = $user?->hasRole('panitia_ujian');
-    $isCalonSiswa = $user?->hasRole('calon_siswa');
-    $isSiswa = $user?->hasRole('siswa');
-    $isKurikulum = $user?->hasRole('kurikulum');
-    $isTas = $user?->hasRole('tas');
-    
-
-    // --- Flags untuk State Aktif Menu (PENTING) ---
-    $openUserPanel = request()->routeIs('profile.*');
-    $reportsFeeTypeActive = request()->routeIs('reports.fee-types.*');
-    $tasGtkActive = request()->routeIs('admin.employees.*');
-
-    $reportsOnlyActive      = request()->routeIs('reports.index');          // khusus menu "Laporan" umum
-    $reportsDailyIncomeActive = request()->routeIs('reports.daily_income');
-
-
-    // Active states untuk Admin
-    $adminPpdbActive = request()->routeIs('admin.ppdb.*')||request()->routeIs('admin.prospective-student-accounts.*');
-    $adminGtkActive = request()->routeIs('admin.employees.*') || request()->routeIs('admin.employee-accounts.*');
-    $manajemenSiswaActive = request()->routeIs('admin.students.*') || request()->routeIs('admin.student-accounts.*')|| request()->routeIs('admin.attendance.reports');
-    $adminExamsActive = request()->routeIs('admin.exams.*');
-    
-    // Active states untuk Bendahara
-    $bendaharaPpdbActive = request()->routeIs('bendahara.ppdb.*');
-
-    // Active states untuk Panitia & Kepsek
-    $committeeActive = request()->routeIs('exam-committee.*');
-    $principalEligibilityActive = request()->routeIs('principal.eligibility.*');
-
-    // Active states untuk Siswa
-    $keuanganSiswaActive = request()->routeIs('portal.finance.*');
-    
-    // Active states untuk Monitoring (dipakai bersama)
-    $monitoringCommonActive = request()->routeIs('arrears.*') || request()->routeIs('reports.*') || request()->routeIs('reports.fee-types.*');
-    $monitoringYayasanActive = request()->routeIs('yayasan.reports.*') || $monitoringCommonActive;
-
-    $kurikulumExamsActive = request()->routeIs('curriculum.exams.*');
-    // Helper x-cloak
+    // --- Helper lebih dulu (dipakai di variabel2 di bawah) ---
+    if (!function_exists('isRouteOn')) {
+        function isRouteOn(...$patterns) {
+            foreach ($patterns as $p) { if (request()->routeIs($p)) return true; }
+            return false;
+        }
+    }
     if (!function_exists('xcloakIfClosed')) {
         function xcloakIfClosed($isOpen) { return $isOpen ? '' : 'x-cloak'; }
     }
 
+    // --- Flags Peran ---
+    $isYayasan       = $user?->hasRole('yayasan');
+    $isAdminSekolah  = $user?->hasRole('admin_sekolah');
+    $isKepalaSekolah = $user?->hasRole('kepala_sekolah');
+    $isBendahara     = $user?->hasRole('bendahara_sekolah');
+    $isStafKeuangan  = $user?->hasRole('staf_keuangan');
+    $isPanitiaUjian  = $user?->hasRole('panitia_ujian');
+    $isCalonSiswa    = $user?->hasRole('calon_siswa');
+    $isSiswa         = $user?->hasRole('siswa');
+    $isKesiswaan     = $user?->hasRole('kesiswaan');
+    $isKurikulum     = $user?->hasRole('kurikulum');
+    $isStafKurikulum = $user?->hasRole('staf_kurikulum');
+    $isTas           = $user?->hasRole('tas');
+    $isGuru          = $user?->hasRole('guru');
+    $isWaliKelas     = $user?->hasRole('wali_kelas');
+    $employeeId      = $user?->employee?->id;
+    $hasTeachingAssignment = $employeeId
+        ? \App\Models\ClassSubject::where('teacher_id', $employeeId)->exists()
+        : false;
+
+    $employeeAttendanceRoles = [
+        'admin_sekolah',
+        'kepala_sekolah',
+        'guru',
+        'guru_piket',
+        'wali_kelas',
+        'kurikulum',
+        'staf_kurikulum',
+        'kesiswaan',
+        'tas',
+        'bendahara_sekolah',
+        'staf_keuangan',
+        'panitia_ujian',
+    ];
+    $showEmployeeAttendanceMenu = $user
+        && ($user->hasAnyRole($employeeAttendanceRoles) || $user->employee);
+    $activityLogRoles = [
+        'admin_sekolah',
+        'kepala_sekolah',
+        'kurikulum',
+        'staf_kurikulum',
+        'guru',
+        'tas',
+        'bendahara_sekolah',
+        'staf_keuangan',
+        'wali_kelas',
+        'kesiswaan',
+        'guru_piket',
+        'panitia_ujian',
+        'siswa',
+    ];
+    $showActivityLogMenu = $user && $user->hasAnyRole($activityLogRoles);
+
+    // --- Active states tambahan ---
+    $adminPipActive  = isRouteOn('admin.pip.nominations.*', 'admin.pip.disbursements.*', 'admin.pip.requirement-schemas.*', 'admin.pip.pemberian.*');
+    $portalPipActive = isRouteOn('portal.pip.*');
+
+    // ▼▼▼ PERBAIKAN DI SINI ▼▼▼
+    $adminAttendanceOpen =
+        request()->routeIs('admin.attendance.duty-rosters.*') ||
+        request()->routeIs('admin.attendance.historical.*') ||
+        request()->routeIs('admin.attendance.employee-settings.*') ||
+        request()->routeIs('admin.attendance.employees.*') ||
+        request()->routeIs('admin.attendance.requests.*') ||
+        request()->routeIs('employee.attendance') ||
+        request()->routeIs('employee.attendance.*') ||
+        request()->routeIs('piket.students*') ||
+        request()->routeIs('piket.geofence*') || // Ditambahkan
+        request()->routeIs('piket.leaves*');     // Ditambahkan
+    // ▲▲▲ AKHIR PERBAIKAN ▲▲▲
+
+    $isGuruPiket = $user?->hasRole('guru_piket') || $user?->can('piket.manage');
+
+    $curriculumMenuOpen =
+        request()->routeIs('calendar.*') ||
+        request()->routeIs('admin.lesson-schedules.*') ||
+        request()->routeIs('admin.attendance.policy.*') ||
+        request()->routeIs('teaching-journal.recap') ||
+        request()->routeIs('curriculum.*');
+
+    $piketActive = request()->routeIs('piket.*');
+
+    // --- Flags untuk State Aktif Menu (PENTING) ---
+    $openUserPanel            = request()->routeIs('profile.*');
+    $reportsFeeTypeActive     = request()->routeIs('reports.fee-types.*');
+    $tasGtkActive             = request()->routeIs('admin.employees.*');
+    $guruMenuOpen             = request()->routeIs('guru.*');
+    $reportsOnlyActive        = request()->routeIs('reports.index');
+    $reportsDailyIncomeActive = request()->routeIs('reports.daily_income');
+
+    // Buka submenu Keuangan siswa juga saat berada di halaman PIP
+    $keuanganSiswaActive = request()->routeIs('portal.finance.*') || request()->routeIs('portal.pip.*');
+
+    // Active states untuk Admin
+    $adminPpdbActive       = request()->routeIs('admin.ppdb.*') || request()->routeIs('admin.prospective-student-accounts.*');
+    $adminGtkActive        = request()->routeIs('admin.employees.*')
+        || request()->routeIs('admin.employee-accounts.*')
+
+        || request()->routeIs('admin.attendance.employee-settings.*')
+        || request()->routeIs('admin.attendance.employees.*')
+        || request()->routeIs('admin.attendance.requests.*')
+        || request()->routeIs('admin.attendance.requests.recap*')
+        || request()->routeIs('admin.attendance.duty-rosters.*');
+    $manajemenSiswaActive  = request()->routeIs('admin.students.*')
+        || request()->routeIs('admin.student-accounts.*')
+        || request()->routeIs('admin.historical-data.*')
+        || request()->routeIs('admin.attendance.historical.*')
+        || request()->routeIs('piket.today*')
+        || request()->routeIs('piket.students*')
+        || request()->routeIs('piket.leaves*')
+        || request()->routeIs('piket.geofence*');
+    $adminExamsActive      = request()->routeIs('admin.exams.*');
+
+    // Active states untuk Bendahara
+    $bendaharaPpdbActive   = request()->routeIs('bendahara.ppdb.*');
+
+    // Active states untuk Panitia & Kepsek
+    $committeeActive            = request()->routeIs('exam-committee.*');
+    $principalEligibilityActive = request()->routeIs('principal.eligibility.*');
+
+    // Active states untuk Monitoring (dipakai bersama)
+    $monitoringCommonActive  = request()->routeIs('arrears.*') || request()->routeIs('reports.*') || request()->routeIs('reports.fee-types.*');
+    $monitoringYayasanActive = request()->routeIs('yayasan.reports.*') || $monitoringCommonActive;
+
+    $kurikulumExamsActive = request()->routeIs('curriculum.exams.*');
+
     // Variabel opsional
     $selectedAcademicYear = $selectedAcademicYear ?? null;
-    $allAcademicYears = $allAcademicYears ?? [];
+    $allAcademicYears     = $allAcademicYears ?? [];
+
+    // Cek visibilitas PIP di Portal Siswa (hanya untuk siswa yang terdaftar PIP pada TA aktif)
+    $activeYearId = session('selected_academic_year_id') ?: \App\Models\AcademicYear::where('is_active', true)->value('id');
+    $portalPipVisible = false;
+    if ($isSiswa && optional($user)->student) {
+        $stu = $user->student;
+
+        // coba batasi ke sekolah aktif siswa bila ada
+        $schoolId = $stu->enrollments()->latest('id')->value('school_id') ?? $user->school_id;
+
+        $nisnNoZero = $stu->nisn ? ltrim($stu->nisn, '0') : null;
+
+        $portalPipVisible = \App\Models\PipNomination::query()
+            ->when($schoolId, fn ($q) => $q->where('school_id', $schoolId))
+            ->where(function ($q) use ($stu, $nisnNoZero) {
+                $q->where('student_id', $stu->id);
+                if ($nisnNoZero) {
+                    // toleransi NISN dengan leading zero
+                    $q->orWhereRaw("regexp_replace(nisn, '^0+', '') = ?", [$nisnNoZero]);
+                }
+            })
+            ->exists();
+    }
 @endphp
 
 <aside class="w-72 shrink-0 border-r bg-white">
@@ -120,454 +232,111 @@
 
             <hr class="my-4 border-gray-200">
 
-            {{-- ===================== MENU PER ROLE ===================== --}}
-            @if($isTas)
-                <h3 class="px-3 pt-4 pb-2 text-l font-semibold uppercase tracking-wider text-gray-500">TENAGA ADMINISTRASI</h3>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('tas.dashboard')" :active="request()->routeIs('tas.dashboard')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
+            <x-nav-link :href="route('attendance.home')" :active="request()->routeIs('attendance.home')">
+                <svg class="mr-2 h-4 w-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Beranda Kehadiran</span>
+            </x-nav-link>
 
-                {{-- ▼ Grup Menu: Manajemen Siswa (Sama seperti Admin) --}}
-                <div x-data="{ open: {{ $manajemenSiswaActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.122-1.28-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.122-1.28.356-1.857m0 0a5.002 5.002 0 019.288 0M12 14a4 4 0 100-8 4 4 0 000 8z" />
-                        </svg>
-                        <span>Manajemen Siswa</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div class="pl-8" x-cloak :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')">Data Siswa</x-nav-link>
-                            <x-nav-link :href="route('admin.student-accounts.index')" :active="request()->routeIs('admin.student-accounts.*')">Akun Siswa</x-nav-link>
-                            <x-nav-link :href="route('admin.attendance.reports')" :active="request()->routeIs('admin.attendance.reports')">Laporan Absensi</x-nav-link>
-                        </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-
-                {{-- ▼ Manajemen GTK (Hanya 1 Sub-menu) --}}
-                <div x-data="{ open: {{ $tasGtkActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        <svg class="h-5 w-5 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M12 12a3 3 0 100-6 3 3 0 000 6z"/>
-                        </svg>
-                        <span>Manajemen GTK</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div class="pl-8" {!! xcloakIfClosed($tasGtkActive) !!} :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link :href="route('admin.employees.index')" :active="request()->routeIs('admin.employees.*')">Data GTK</x-nav-link>
-                        </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
-            @endif
-            {{-- YAYASAN --}}
-            @if($isYayasan)
-                <h3 class="px-3 pt-4 pb-2 text-l font-semibold uppercase tracking-wider text-gray-500">Yayasan</h3>
-                <x-nav-link :href="route('yayasan.dashboard')" :active="request()->routeIs('yayasan.dashboard')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('yayasan.academic-years.index')" :active="request()->routeIs('yayasan.academic-years.*')">Tahun Ajaran</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('yayasan.schools.index')" :active="request()->routeIs('yayasan.schools.*')">Kelola Sekolah</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('yayasan.users.index')" :active="request()->routeIs('yayasan.users.*')">Kelola User</x-nav-link>
-                <hr class="my-4 border-gray-200">
-
-                {{-- ▼ Monitoring Keuangan (Yayasan) --}}
-                    <div x-data="{ open: {{ $monitoringYayasanActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 13v5m5-9v9m5-13v13"/>
-                        </svg>
-                        <span>Monitoring Keuangan</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($monitoringYayasanActive) !!} :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link :href="route('reports.daily_income')" :active="$reportsDailyIncomeActive">
-                                Laporan Pemasukan
-                            </x-nav-link>
-
-                            <x-nav-link :href="route('arrears.index')" :active="request()->routeIs('arrears.*')">
-                            Tunggakan
-                            </x-nav-link>
-
-                            <x-nav-link :href="route('reports.fee-types.index')" :active="$reportsFeeTypeActive">
-                            Laporan Jenis Biaya
-                            </x-nav-link>
-
-                            <x-nav-link :href="route('reports.index')" :active="$reportsOnlyActive">
-                            Laporan
-                            </x-nav-link>
-
-                            <x-nav-link :href="route('yayasan.reports.consolidated')" :active="request()->routeIs('yayasan.reports.*')">
-                            Laporan Konsolidasi
-                            </x-nav-link>
-                        </div>
-                        </div>
-                    </div>
-            @endif
-
-            {{-- KEPALA SEKOLAH --}}
-            @if($isKepalaSekolah)
-                <h3 class="px-3 pt-4 pb-2 text-l font-semibold uppercase tracking-wider text-gray-500">Kepala Sekolah</h3>
-                <x-nav-link :href="route('kepsek.dashboard')" :active="request()->routeIs('kepsek.dashboard.*')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('kepsek.fee-types.index')" :active="request()->routeIs('kepsek.fee-types.*')">Jenis Biaya</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                {{-- ▼ BARU: Menu Dispensasi Ujian --}}
-                <x-nav-link :href="route('principal.eligibility.index')" :active="$principalEligibilityActive">Dispensasi Ujian</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
-            @endif
-
-            {{-- ADMIN SEKOLAH --}}
-            @if($isAdminSekolah)
-                <h3 class="px-3 pt-4 pb-2 text-l font-semibold uppercase tracking-wider text-gray-500">Admin Sekolah</h3>
-
-                <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('admin.school-profile.edit')" :active="request()->routeIs('admin.school-profile.edit')">Profil Sekolah</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('admin.classes.index')" :active="request()->routeIs('admin.classes.*')">Manajemen Kelas</x-nav-link>
-                <hr class="my-4 border-gray-200">
-
-
-                {{-- ▼ Manajemen GTK --}}
-                <div x-data="{ open: {{ $adminGtkActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        {{-- Icon users --}}
-                        <svg class="h-5 w-5 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M12 12a3 3 0 100-6 3 3 0 000 6z"/>
-                        </svg>
-                        <span>Manajemen GTK</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($adminGtkActive) !!} :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link :href="route('admin.employees.index')" :active="request()->routeIs('admin.employees.*')">Data GTK</x-nav-link>
-                            <x-nav-link :href="route('admin.employee-accounts.index')" :active="request()->routeIs('admin.employee-accounts.*')">Akun & Employment GTK</x-nav-link>
-                            <li><a href="{{ route('admin.roles.index') }}" class="block px-3 py-2 hover:bg-gray-100 rounded">Role & Hak Akses</a></li>
-                        </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-
-                {{-- ▼ PPDB (tanpa "Daftarkan Siswa") --}}
-                <div x-data="{ open: {{ $adminPpdbActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        {{-- Icon folder --}}
-                        <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9.5a1 1 0 00-1-1H12l-2-2H4a1 1 0 00-1 1z"/>
-                        </svg>
-                        <span>PPDB</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($adminPpdbActive) !!} :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link href="{{ route('admin.ppdb.infos.index') }}"
-                                class="{{ request()->routeIs('admin.ppdb.infos.*') ? 'bg-gray-100 text-indigo-700' : '' }} block rounded px-3 py-2">
-                                Informasi PPDB
-                            </x-nav-link>
-                            <x-nav-link :href="route('admin.prospective-student-accounts.index')" :active="request()->routeIs('admin.prospective-student-accounts.*')">Akun Calon Siswa</x-nav-link>
-                            {{-- <x-nav-link :href="route('admin.ppdb.register')">Daftarkan Siswa</x-nav-link> --}}
-                            <x-nav-link :href="route('admin.ppdb.management')" :active="request()->routeIs('admin.ppdb.management')">Manajemen Siswa</x-nav-link>
-                            <x-nav-link :href="route('admin.ppdb.placement.form')" :active="request()->routeIs('admin.ppdb.placement.form')">Penempatan Kelas</x-nav-link>
-                        </div>
-                    </div>
-                </div>
-
-
-                <hr class="my-4 border-gray-200">
-                {{-- ▼ Grup Menu: Manajemen Siswa --}}
-                    <div x-data="{ open: {{ $manajemenSiswaActive ? 'true' : 'false' }} }" class="w-full">
-                        <button type="button" @click="open = !open"
-                                class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                            {{-- Ikon --}}
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.122-1.28-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.122-1.28.356-1.857m0 0a5.002 5.002 0 019.288 0M12 14a4 4 0 100-8 4 4 0 000 8z" />
-                            </svg>
-                            <span>Manajemen Siswa</span>
-                            <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                        <div class="pl-8" x-cloak :class="open ? 'block' : 'hidden'">
-                            <div class="mt-1 space-y-1 rounded-lg">
-                                <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')">Data Siswa</x-nav-link>
-                                <x-nav-link :href="route('admin.student-accounts.index')" :active="request()->routeIs('admin.student-accounts.*')">Akun Siswa</x-nav-link>
-                                
-                                {{-- ## TAMBAHKAN LINK-NYA DI SINI ## --}}
-                                <x-nav-link :href="route('admin.attendance.reports')" :active="request()->routeIs('admin.attendance.reports')">Laporan Absensi</x-nav-link>
-
-                            </div>
-                        </div>
-                    </div>
-                
-                <hr class="my-4 border-gray-200">
-                {{-- ▼ Monitoring Keuangan (Admin Sekolah) --}}
-                <div x-data="{ open: {{ $monitoringCommonActive ? 'true' : 'false' }} }" class="w-full">
-                <button type="button" @click="open = !open"
-                        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                    <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 13v5m5-9v9m5-13v13"/>
-                    </svg>
-                    <span>Monitoring Keuangan</span>
-                    <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <div class="pl-8" {!! xcloakIfClosed($monitoringCommonActive) !!} :class="open ? 'block' : 'hidden'">
-                    <div class="mt-1 space-y-1 rounded-lg">
-
-                        <x-nav-link :href="route('reports.daily_income')" :active="$reportsDailyIncomeActive">
-                            Laporan Pemasukan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('arrears.index')" :active="request()->routeIs('arrears.*')">
-                        Tunggakan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.fee-types.index')" :active="$reportsFeeTypeActive">
-                        Laporan Jenis Biaya
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.index')" :active="$reportsOnlyActive">
-                        Laporan
-                        </x-nav-link>
-                    </div>
-                </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-                {{-- ▼ BARU: Menu Manajemen Ujian --}}
-                <x-nav-link :href="route('admin.exams.index')" :active="$adminExamsActive">Manajemen Ujian</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('admin.historical-data.index')" :active="request()->routeIs('admin.historical-data.*')">Data Historis</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
-
-            @endif
-
-            {{-- CALON SISWA --}}
-            @if($isCalonSiswa)
-                <h3 class="px-3 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Portal Pendaftaran</h3>
-                <x-nav-link :href="route('ppdb.portal.dashboard')" :active="request()->routeIs('ppdb.portal.dashboard')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('ppdb.portal.form')" :active="request()->routeIs('ppdb.portal.form')">Biodata & Formulir</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('ppdb.portal.payments')" :active="request()->routeIs('ppdb.portal.payments')">Daftar Pembayaran</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('ppdb.portal.test.show')" :active="request()->routeIs('ppdb.portal.test.*')">Tes Kompetensi</x-nav-link>
-                <hr class="my-4 border-gray-200">
-            @endif
-
-            {{-- SISWA (Portal Siswa) --}}
             @if($isSiswa)
-            <h3 class="px-3 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Portal Siswa
-            </h3>
-
-            <x-nav-link :href="route('portal.home')" :active="request()->routeIs('portal.home')">Beranda</x-nav-link>
-            <hr class="my-4 border-gray-200">
-            <hr class="my-4 border-gray-200">
-            <x-nav-link :href="route('portal.biodata')" :active="request()->routeIs('portal.biodata')">Biodata</x-nav-link>
-            <hr class="my-4 border-gray-200">
-            <hr class="my-4 border-gray-200">
-
-            {{-- ▼ Menu Keuangan Bertingkat --}}
-            <div x-data="{ open: {{ $keuanganSiswaActive ? 'true' : 'false' }} }" class="w-full">
-                <button type="button" @click="open = !open"
-                        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                <x-nav-link :href="route('portal.attendance')" :active="request()->routeIs('portal.attendance') || request()->routeIs('portal.attendance.*')">
+                    <svg class="mr-2 h-4 w-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11a3 3 0 110-6 3 3 0 010 6zm0 0v9m-7 0h14"/>
                     </svg>
-                    <span>Keuangan</span>
-                    <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                         viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <div class="pl-8" {!! xcloakIfClosed($keuanganSiswaActive) !!} :class="open ? 'block' : 'hidden'">
-                    <div class="mt-1 space-y-1 rounded-lg">
-                        <x-nav-link :href="route('portal.finance.bills')" :active="request()->routeIs('portal.finance.bills')">Tagihan</x-nav-link>
-                        <x-nav-link :href="route('portal.finance.payments')" :active="request()->routeIs('portal.finance.payments')">Riwayat Pembayaran</x-nav-link>
-                        <x-nav-link :href="route('portal.finance.arrears')" :active="request()->routeIs('portal.finance.arrears')">Tunggakan</x-nav-link>
-                    </div>
-                </div>
-            </div>
-            <hr class="my-4 border-gray-200">
-
-            <x-nav-link :href="route('portal.attendance')" :active="request()->routeIs('portal.attendance.*')">Absensi</x-nav-link>
-            <hr class="my-4 border-gray-200">
-            <x-nav-link :href="route('portal.exam.card')" :active="request()->routeIs('portal.exam.card')">Daftar Ujian</x-nav-link>
-            <hr class="my-4 border-gray-200">
+                    <span>Presensi Geofence</span>
+                </x-nav-link>
             @endif
 
-            {{-- BENDAHARA SEKOLAH --}}
-            @if($isBendahara)
-                <h3 class="px-3 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Bendahara</h3>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('bendahara.dashboard')" :active="request()->routeIs('bendahara.dashboard')">Dashboard</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('bendahara.fee-types.index')" :active="request()->routeIs('bendahara.fee-types.*')">Jenis Biaya</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                <x-nav-link :href="route('bendahara.historical-payments.index')" :active="request()->routeIs('bendahara.historical-payments.*')">Impor Historis</x-nav-link>
-                <hr class="my-4 border-gray-200">
-
-                {{-- ▼ PPDB --}}
-                <div x-data="{ open: {{ $bendaharaPpdbActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                        <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9.414a1 1 0 00-.293-.707L14.293 3.293A1 1 0 0013.586 3H5a2 2 0 00-2 2z"/>
-                        </svg>
-                        <span>PPDB</span>
-                        <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($bendaharaPpdbActive) !!} :class="open ? 'block' : 'hidden'">
-                        <div class="mt-1 space-y-1 rounded-lg">
-                            <x-nav-link :href="route('bendahara.ppdb.index')" :active="request()->routeIs('bendahara.ppdb.index')">Data Pendaftar</x-nav-link>
-                            <x-nav-link :href="route('bendahara.ppdb.refunds.index')" :active="request()->routeIs('bendahara.ppdb.refunds.*')">Refund</x-nav-link>
-                        </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
+            @if($showEmployeeAttendanceMenu)
+                <x-nav-link :href="route('employee.attendance')" :active="request()->routeIs('employee.attendance*')">
+                    <svg class="mr-2 h-4 w-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5-1a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Presensi Geofence</span>
+                </x-nav-link>
             @endif
 
-            {{-- OPERASIONAL --}}
-            @if($isBendahara || $isStafKeuangan)
-                <x-nav-link :href="route('payments.search')" :active="request()->routeIs('payments.*')">Pembayaran</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                @if($isBendahara)
-                <x-nav-link :href="route('exemptions.index')" :active="request()->routeIs('exemptions.*')">Pembebasan Biaya</x-nav-link>
-                <hr class="my-4 border-gray-200">
-                @endif
+            @if($showActivityLogMenu)
+                <x-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
+                    <svg class="mr-2 h-4 w-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Log Aktivitas</span>
+                </x-nav-link>
+            @endif
+
+            @include('layouts.partials.menu-surat')
+
+            <hr class="my-4 border-gray-200">
+
+            {{-- ===================== MENU PER ROLE ===================== --}}
+            
+            @if($isGuru && !$isKepalaSekolah)
+                @include('layouts.partials.menus._guru', ['showGuruDashboard' => !($isTas || $isBendahara || $isStafKeuangan)])
+            @endif
+
+            @if($isTas && $hasTeachingAssignment && !$isGuru)
+                @include('layouts.partials.menus._guru', ['showGuruDashboard' => false])
+            @endif
+
+            @if($isTas)
+                @include('layouts.partials.menus._tas')
+            @endif
+
+            @if($isBendahara && $hasTeachingAssignment && !$isGuru)
+                @include('layouts.partials.menus._guru', ['showGuruDashboard' => false])
+            @endif
+
+            @if($isYayasan)
+                @include('layouts.partials.menus._yayasan')
+            @endif
+
+            @if($isKepalaSekolah)
+                @include('layouts.partials.menus._kepala-sekolah')
             @endif
             
-            {{-- ▼ Monitoring Keuangan (Umum: Kepsek/Bendahara/Petugas) --}}
-            @if(($isKepalaSekolah) && !$isYayasan)
-                <div x-data="{ open: {{ $monitoringCommonActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                    <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 13v5m5-9v9m5-13v13"/>
-                    </svg>
-                    <span>Monitoring Keuangan</span>
-                    <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($monitoringCommonActive) !!} :class="open ? 'block' : 'hidden'">
-                    <div class="mt-1 space-y-1 rounded-lg">
-                        <x-nav-link :href="route('reports.daily_income')" :active="request()->routeIs('reports.daily_income')">
-                            {{ __('Laporan Pemasukan') }}
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('arrears.index')" :active="request()->routeIs('arrears.*')">
-                        Tunggakan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.fee-types.index')" :active="$reportsFeeTypeActive">
-                        Laporan Jenis Biaya
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.index')" :active="$reportsOnlyActive">
-                        Laporan
-                        </x-nav-link>
-                        
-                    </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
-                @endif
-                 @if($isBendahara || $isStafKeuangan)
-                <div x-data="{ open: {{ $monitoringCommonActive ? 'true' : 'false' }} }" class="w-full">
-                    <button type="button" @click="open = !open"
-                            class="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-gray-100 focus:outline-none">
-                    <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 13v5m5-9v9m5-13v13"/>
-                    </svg>
-                    <span>Monitoring Keuangan</span>
-                    <svg class="ml-auto h-4 w-4 transition-transform" :class="{'rotate-180': open}"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                    </button>
-
-                    <div class="pl-8" {!! xcloakIfClosed($monitoringCommonActive) !!} :class="open ? 'block' : 'hidden'">
-                    <div class="mt-1 space-y-1 rounded-lg">
-
-                        <x-nav-link :href="route('arrears.index')" :active="request()->routeIs('arrears.*')">
-                        Tunggakan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.fee-types.index')" :active="$reportsFeeTypeActive">
-                        Laporan Jenis Biaya
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('reports.index')" :active="$reportsOnlyActive">
-                        Laporan
-                        </x-nav-link>
-                        
-                    </div>
-                    </div>
-                </div>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
-                @endif
-
-             {{-- ▼ BARU: Panel Panitia Ujian --}}
-            @if($isPanitiaUjian)
-                <x-nav-link :href="route('exam-committee.index')" :active="$committeeActive">Verifikasi Peserta Ujian</x-nav-link>
-                <hr class="my-4 border-gray-200">
+            @if($isAdminSekolah)
+                @include('layouts.partials.menus._admin-sekolah')
             @endif
-            @if($isKurikulum)
-                <h3 class="px-3 pt-4 pb-2 text-l font-semibold uppercase tracking-wider text-gray-500">Kurikulum</h3>
-                <x-nav-link :href="route('curriculum.exams.index')" :active="$kurikulumExamsActive">
-                    Manajemen Ujian
-                </x-nav-link>
-                <hr class="my-4 border-gray-200">
-                @include('layouts.partials.menu-surat')
+
+            @if($isCalonSiswa)
+                @include('layouts.partials.menus._calon-siswa')
+            @endif
+
+            @if($isSiswa)
+                @include('layouts.partials.menus._siswa')
+            @endif
+
+            @if($isBendahara)
+                @include('layouts.partials.menus._bendahara-sekolah')
+            @endif
+            
+            @if($isStafKeuangan && !$isBendahara) {{-- Hanya tampil jika dia staf keuangan TAPI BUKAN bendahara --}}
+                @if($hasTeachingAssignment && !$isGuru)
+                    @include('layouts.partials.menus._guru', ['showGuruDashboard' => false])
+                @endif
+                @include('layouts.partials.menus._staf-keuangan')
+            @endif
+
+            @if($isKurikulum || $isStafKurikulum)
+                @include('layouts.partials.menus._kurikulum')
+            @endif
+
+            @if ($isKesiswaan)
+                @include('layouts.partials.menus._guru-piket', ['menuLabel' => 'Kesiswaan'])
+            @elseif ($isGuruPiket)
+                @include('layouts.partials.menus._guru-piket', ['menuLabel' => 'Guru Piket'])
+            @endif
+
+            @if ($isWaliKelas && !$isAdminSekolah)
+                @include('layouts.partials.menus._wali-kelas')
+            @endif
+
+            @if($isPanitiaUjian)
+                @include('layouts.partials.menus._panitia-ujian')
             @endif
 
         </nav>
-        
     </div>
 </aside>

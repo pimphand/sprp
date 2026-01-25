@@ -6,40 +6,60 @@
     </x-slot>
 
     @php
-    // Konteks sudah pasti 'curriculum'
-    $ctx = 'curriculum';
+    /** @var \App\Models\User|null $u */
+    $u = auth()->user();
 
-    // URL "Kembali" untuk kurikulum
-    $backUrl = route('curriculum.exams.index');
+    // URL kembali (admin -> index admin; kurikulum -> index kurikulum)
+    $backUrl = $u && $u->hasRole('admin_sekolah')
+        ? route('admin.exams.index')
+        : route('curriculum.exams.index');
+
+    // Endpoint data list RO untuk tabel
+    $listUrl = route('curriculum.exams.students.ro', $exam);
+
+    // Base URL untuk halaman "Periksa (RO)". Kita buat base tanpa /{student}
+    $checkBase = preg_replace('#/0$#', '', route('curriculum.exams.check.ro', [$exam, 0]));
+
+    // Bawa state filter ke halaman agreements
+    $carry = array_filter([
+        'q'          => request('q'),
+        'class_id'   => request('class_id'),
+        'status'     => request('status'),
+        'page'       => request('page'),
+        'selected_id'=> request('selected_id'),
+    ], fn($v) => $v !== null && $v !== '');
+
+    $agreementsUrl = route('curriculum.exams.agreements.ro', $exam)
+        . (count($carry) ? ('?' . http_build_query($carry)) : '');
     @endphp
 
     <div
-        id="ec-container"
-        class="space-y-6"
-        data-exam-id="{{ $exam->id }}"
-        data-list-url="{{ $listUrl }}"
-        data-check-base="{{ $checkBase }}"
-        data-initial='@json($students ?? [])'   {{-- kirimkan array penuh bila punya; kalau tidak, tetap kosong --}}
-    >
-        @if(session('success'))
-            <div class="p-3 rounded border bg-green-50 border-green-200 text-green-700">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="p-3 rounded border bg-red-50 border-red-200 text-red-700">{!! session('error') !!}</div>
-        @endif
+    id="ec-container"
+    class="space-y-6"
+    data-exam-id="{{ $exam->id }}"
+    data-list-url="{{ $listUrl }}"
+    data-check-base="{{ $checkBase }}"
+    data-initial='@json($students ?? [])'
+>
+    {{-- flash messages… --}}
 
-        {{-- Toolbar --}}
-        <div class="bg-white shadow-sm sm:rounded-lg p-4 sticky top-0 z-10 border-b">
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('curriculum.exams.index') }}" class="px-3 py-2 text-sm rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700">
-                    &larr; Kembali
+    <div class="bg-white shadow-sm sm:rounded-lg p-4 sticky top-0 z-10 border-b">
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ $backUrl }}" class="px-3 py-2 text-sm rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700">
+                &larr; Kembali
+            </a>
 
-                {{-- Tombol PERIKSA: aktif saat ada baris terpilih --}}
-                <a id="btnCheck" href="#"
-                   class="px-4 py-2 text-sm font-semibold rounded-md bg-indigo-600 text-white opacity-50 pointer-events-none filter grayscale"
-                   title="Pilih salah satu siswa untuk memeriksa">
-                    Periksa
-                </a>
+            <a href="{{ $agreementsUrl }}"
+               class="px-3 py-2 text-sm rounded-md bg-amber-600 text-white hover:bg-amber-700">
+               Daftar Perjanjian
+            </a>
+
+            {{-- tombol Periksa (RO aktif saat pilih baris) --}}
+            <a id="btnCheck" href="#"
+               class="px-4 py-2 text-sm font-semibold rounded-md bg-indigo-600 text-white opacity-50 pointer-events-none filter grayscale"
+               title="Pilih salah satu siswa untuk memeriksa">
+                Periksa
+            </a>
 
                 <div class="hidden md:block w-px self-stretch bg-gray-200 mx-1"></div>
 

@@ -6,6 +6,8 @@
         </h2>
     </x-slot>
 
+    @include('payments.partials.lock_modal')
+
     <div class="space-y-8">
         
             {{-- Pemasukan Harian --}}
@@ -122,6 +124,12 @@
                                                 NIS: <span x-html="highlight(student.nis)"></span> · 
                                                 <span x-html="highlight(student.class_name)"></span>
                                             </div>
+                                            <template x-if="student.pip">
+                                                <div class="mt-1 text-xs font-semibold"
+                                                     :class="student.pip.includes('Sudah Dicairkan (Belum Lapor') ? 'text-rose-600' : (student.pip.includes('Aktivasi (Belum Lapor)') ? 'text-amber-600' : 'text-blue-600')">
+                                                    (<span x-text="student.pip"></span>)
+                                                </div>
+                                            </template>
                                         </a>
                                     </li>
                                 </template>
@@ -262,45 +270,79 @@
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
-                                @forelse($todaysPaymentsGrouped as $receiptNumber => $payments)
-                                    @php $firstPayment = $payments->first(); @endphp
-                                    @foreach($payments as $index => $payment)
-                                        <tr>
-                                            @if($index === 0)
-                                                <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">{{ \Carbon\Carbon::parse($firstPayment->created_at)->format('H:i') }}</td>
-                                                <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">{{ $receiptNumber }}</td>
-                                                <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">
-                                                    {{ $firstPayment->student->full_name }}
-                                                    <p class="text-xs text-gray-500">{{ $firstPayment->student->nis }} | {{ $firstPayment->student->enrollments->first()?->studentClass?->name ?? 'Tanpa Kelas' }}</p>
-                                                </td>
-                                            @endif
-                                            <td class="px-3 py-2 whitespace-nowrap">
-    {{ $payment->bill->feeType->name }}
-
-    @if($payment->bill->feeType->type == 'bulanan' && $payment->bill->period_month && $payment->bill->period_year)
-        <span class="text-xs text-gray-500">
-            ({{ \Carbon\Carbon::create($payment->bill->period_year, $payment->bill->period_month, 1)->isoFormat('MMMM YYYY') }})
-        </span>
-    @endif
-
-    @if(isset($activeAcademicYearId) && $payment->bill->academic_year_id != $activeAcademicYearId)
-        <span class="ml-1 text-xs font-semibold text-red-600">(Tunggakan)</span>
-    @endif
-</td>
-                                            <td class="px-3 py-2 whitespace-nowrap text-right">Rp {{ number_format($payment->amount_paid, 0, ',', '.') }}</td>
-                                            @if($index === 0)
-                                                <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">{{ $firstPayment->user->name }}</td>
-                                                <td class="px-3 py-2 whitespace-nowrap text-center align-top" rowspan="{{ $payments->count() }}">
-                                                    <a href="{{ route('payments.receipt', $receiptNumber) }}" class="text-indigo-600 hover:text-indigo-900">Cetak Ulang</a>
-                                                </td>
-                                            @endif
-                                        </tr>
-                                    @endforeach
-                                @empty
+                            @forelse($todaysPaymentsGrouped as $receiptNumber => $payments)
+                                @php $firstPayment = $payments->first(); @endphp
+                                @foreach($payments as $index => $payment)
                                     <tr>
-                                        <td colspan="7" class="px-3 py-2 text-center">Belum ada pembayaran hari ini.</td>
+                                        @if($index === 0)
+                                            {{-- WAKTU --}}
+                                            <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">
+                                                {{ \Carbon\Carbon::parse($firstPayment->created_at)->format('H:i') }}
+                                            </td>
+
+                                            {{-- NO. KWITANSI --}}
+                                            <td class="px-3 py-2 whitespace-nowrap align-top font-mono" rowspan="{{ $payments->count() }}">
+                                                {{ $receiptNumber }}
+                                            </td>
+
+                                            {{-- NAMA SISWA (+ badge PIP) --}}
+                                            <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">
+                                                {{ $firstPayment->student->full_name }}
+                                                @php $__pipText = $pipBadges[$firstPayment->student_id] ?? null; @endphp
+                                                @if($__pipText)
+                                                    @php
+                                                        $__pipClass = 'text-blue-600';
+                                                        if (str_contains($__pipText, 'Sudah Dicairkan (Belum Lapor')) {
+                                                            $__pipClass = 'text-rose-600';
+                                                        } elseif (str_contains($__pipText, 'Aktivasi (Belum Lapor)')) {
+                                                            $__pipClass = 'text-amber-600';
+                                                        }
+                                                    @endphp
+                                                    <div class="text-xs font-semibold {{ $__pipClass }} mt-0.5">({{ $__pipText }})</div>
+                                                @endif
+                                                <p class="text-xs text-gray-500">
+                                                    {{ $firstPayment->student->nis }} |
+                                                    {{ $firstPayment->student->enrollments->first()?->studentClass?->name ?? 'Tanpa Kelas' }}
+                                                </p>
+                                            </td>
+                                        @endif
+
+                                        {{-- URAIAN --}}
+                                        <td class="px-3 py-2 whitespace-nowrap">
+                                            {{ $payment->bill->feeType->name }}
+                                            @if($payment->bill->feeType->type == 'bulanan' && $payment->bill->period_month && $payment->bill->period_year)
+                                                <span class="text-xs text-gray-500">
+                                                    ({{ \Carbon\Carbon::create($payment->bill->period_year, $payment->bill->period_month, 1)->isoFormat('MMMM YYYY') }})
+                                                </span>
+                                            @endif
+                                            @if(isset($activeAcademicYearId) && $payment->bill->academic_year_id != $activeAcademicYearId)
+                                                <span class="ml-1 text-xs font-semibold text-red-600">(Tunggakan)</span>
+                                            @endif
+                                        </td>
+
+                                        {{-- JUMLAH --}}
+                                        <td class="px-3 py-2 whitespace-nowrap text-right">
+                                            Rp {{ number_format($payment->amount_paid, 0, ',', '.') }}
+                                        </td>
+
+                                        @if($index === 0)
+                                            {{-- PETUGAS --}}
+                                            <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $payments->count() }}">
+                                                {{ $firstPayment->user->name }}
+                                            </td>
+
+                                            {{-- AKSI --}}
+                                            <td class="px-3 py-2 whitespace-nowrap text-center align-top" rowspan="{{ $payments->count() }}">
+                                                <a href="{{ route('payments.receipt', $receiptNumber) }}" class="text-indigo-600 hover:text-indigo-900">Cetak Ulang</a>
+                                            </td>
+                                        @endif
                                     </tr>
-                                @endforelse
+                                @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="px-3 py-2 text-center">Belum ada pembayaran hari ini.</td>
+                                </tr>
+                            @endforelse
                             </tbody>
                             <tfoot>
                                 <tr class="bg-gray-50 font-bold">
@@ -367,9 +409,10 @@
                             full_name: s.full_name,
                             nis: s.nis,
                             class_name: s.class_name,
-                            url: s.url
+                            url: s.url,
+                            pip: s.pip || null, // <= TAMBAHKAN INI
                         }));
-                    });
+                        });
                 },
                 highlight(text) {
                     if (!this.keyword) return text;

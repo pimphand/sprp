@@ -18,52 +18,48 @@
                     <div class="my-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4">{!! session('error') !!}</div>
                 @endif
 
-                {{-- HEADER STICKY --}}
-                <div class="sticky top-0 z-10 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-4">
-                    <form id="mainForm" action="{{ route('admin.student-accounts.generate') }}" method="POST">
-                        @csrf
-                        <div class="flex flex-wrap items-center gap-2">
-                            {{-- Form Filter --}}
-                            <div class="flex flex-wrap items-center gap-2">
-                                <select name="class_id" id="classFilter" class="rounded-md border-gray-300 shadow-sm text-sm" onchange="document.getElementById('filterForm').submit()">
-                                    <option value="">Semua Kelas</option>
-                                    @foreach($classes as $class)
-                                        <option value="{{ $class->id }}" @selected(request('class_id') == $class->id)>
-                                            {{ $class->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <select name="account_status" id="accountStatusFilter" class="rounded-md border-gray-300 shadow-sm text-sm" onchange="document.getElementById('filterForm').submit()">
-                                    <option value="">Semua Status Akun</option>
-                                    <option value="with_account" @selected(request('account_status') == 'with_account')>Sudah Punya Akun</option>
-                                    <option value="without_account" @selected(request('account_status') == 'without_account')>Belum Punya Akun</option>
-                                </select>
-                            </div>
+                {{-- ▼▼▼ HEADER STICKY BARU ▼▼▼ --}}
+                <div class="sticky top-0 z-10 bg-white/95 backdrop-blur supports-backdrop-blur:bg-white/60 border-b border-gray-200 py-3">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        
+                        {{-- Form Filter & Pencarian --}}
+                        <form id="filterForm" method="GET" action="{{ route('admin.student-accounts.index') }}" class="flex flex-wrap items-center gap-2">
+                            <input id="searchInput" type="text" name="search" value="{{ request('search') }}" placeholder="Cari Nama atau NIS..." class="rounded-md border-gray-300 shadow-sm text-sm">
+                            <select name="class_id" id="classFilter" class="rounded-md border-gray-300 shadow-sm text-sm">
+                                <option value="">Semua Kelas</option>
+                                @foreach($classes as $class)
+                                    <option value="{{ $class->id }}" @selected(request('class_id') == $class->id)>{{ $class->name }}</option>
+                                @endforeach
+                            </select>
+                            <select name="account_status" id="accountStatusFilter" class="rounded-md border-gray-300 shadow-sm text-sm">
+                                <option value="">Semua Status Akun</option>
+                                <option value="with_account" @selected(request('account_status') == 'with_account')>Sudah Punya Akun</option>
+                                <option value="without_account" @selected(request('account_status') == 'without_account')>Belum Punya Akun</option>
+                            </select>
+                        </form>
 
-                            {{-- Tombol Aksi --}}
-                            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto md:ml-auto">
-                                <button type="submit" class="px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+                        {{-- Tombol Aksi --}}
+                        <div class="flex flex-wrap items-center gap-2">
+                            <form id="mainForm" action="{{ route('admin.student-accounts.generate') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">
                                     Generate Akun (Terpilih)
                                 </button>
-                                <div id="action-bar" class="inline-flex rounded-md shadow-sm" role="group">
-                                    <button id="btnResetPassword" type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:bg-gray-400" disabled>
-                                        Reset Password
-                                    </button>
-                                </div>
+                            </form>
+                            <div id="action-bar" class="inline-flex rounded-md shadow-sm" role="group">
+                                <button id="btnResetPassword" type="button" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50" disabled>
+                                    Reset Password
+                                </button>
                             </div>
                         </div>
-                    </form>
+                    </div>
                 </div>
+                {{-- ▲▲▲ AKHIR HEADER STICKY ▲▲▲ --}}
 
-                {{-- Form Filter Tersembunyi (untuk navigasi) --}}
-                <form id="filterForm" method="GET" action="{{ route('admin.student-accounts.index') }}" class="hidden">
-                    <input type="hidden" name="class_id" id="classFilterValue">
-                    <input type="hidden" name="account_status" id="accountStatusFilterValue">
-                </form>
                 <form id="formResetPassword" method="POST" class="hidden">@csrf</form>
 
-                {{-- Tabel Akun Siswa --}}
-                <div class="mt-4 overflow-x-auto border rounded-lg">
+                {{-- Tampilan Tabel untuk Desktop --}}
+                <div class="hidden sm:block mt-4 overflow-x-auto border rounded-lg">
                     <table class="min-w-full bg-white">
                         <thead class="bg-gray-200">
                             <tr>
@@ -87,7 +83,7 @@
                                     data-reset-url="{{ $user ? route('admin.student-accounts.reset-password', $user) : '' }}">
                                     <td class="py-2 px-3">
                                         @if(!$user)
-                                            <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" class="row-checkbox" form="mainForm">
+                                            <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" class="row-checkbox" form="mainForm" @click.stop>
                                         @endif
                                     </td>
                                     <td class="py-2 px-4">
@@ -114,94 +110,118 @@
                                     </td>
                                 </tr>
                             @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-4">Tidak ada data siswa.</td>
-                            </tr>
+                            <tr><td colspan="5" class="text-center py-4">Tidak ada data siswa.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-4">
-                    {{ $students->links() }}
+
+                {{-- Tampilan Kartu untuk Mobile --}}
+                <div class="sm:hidden grid grid-cols-1 gap-4 mt-4">
+                    @forelse ($students as $student)
+                        @php
+                            $user = $student->user;
+                            $enrollment = $student->enrollments->first();
+                            $defaultPassword = !empty($student->birth_date) ? \Carbon\Carbon::parse($student->birth_date)->format('dmY') : $student->nis;
+                        @endphp
+                        <div class="student-row bg-white rounded-lg border p-4 cursor-pointer"
+                            data-user-id="{{ $user?->id }}"
+                            data-student-name="{{ $student->full_name }}"
+                            data-reset-url="{{ $user ? route('admin.student-accounts.reset-password', $user) : '' }}">
+                            
+                            <div class="font-bold">{{ $student->full_name }}</div>
+                            <div class="text-sm text-gray-600">NIS: {{ $student->nis }}</div>
+                            
+                            <div class="mt-2 text-sm space-y-1">
+                                <div><strong>Kelas:</strong> {{ $enrollment->studentClass->name ?? 'N/A' }}</div>
+                                @if($user)
+                                    <div><strong>Email Akun:</strong> <span class="font-mono">{{ $user->email }}</span></div>
+                                    <div><strong>Pass Default:</strong> <span class="font-mono">{{ $defaultPassword }}</span></div>
+                                @else
+                                    <div class="text-red-600 font-semibold">Akun Belum Dibuat</div>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-4 col-span-1 bg-white rounded-lg border">Data siswa tidak ditemukan.</div>
+                    @endforelse
                 </div>
+
+                <div class="mt-4">{{ $students->links() }}</div>
             </div>
         </div>
     </div>
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // --- Live Filter ---
-            const classFilter = document.getElementById('classFilter');
-            const accountStatusFilter = document.getElementById('accountStatusFilter');
-            const classFilterValue = document.getElementById('classFilterValue');
-            const accountStatusFilterValue = document.getElementById('accountStatusFilterValue');
-            const filterForm = document.getElementById('filterForm');
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const searchInput = document.getElementById('searchInput');
+        const classFilter = document.getElementById('classFilter');
+        const accountStatusFilter = document.getElementById('accountStatusFilter');
+        let debounceTimer;
 
-            classFilter.addEventListener('change', () => {
-                classFilterValue.value = classFilter.value;
-                accountStatusFilterValue.value = accountStatusFilter.value;
-                filterForm.submit();
-            });
-            accountStatusFilter.addEventListener('change', () => {
-                classFilterValue.value = classFilter.value;
-                accountStatusFilterValue.value = accountStatusFilter.value;
-                filterForm.submit();
-            });
+        const submitFilter = () => {
+            filterForm.submit();
+        };
 
-            // --- Checkbox Logic ---
-            const checkAll = document.getElementById('checkAll');
-            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
-            checkAll.addEventListener('change', (e) => {
-                rowCheckboxes.forEach(checkbox => {
-                    checkbox.checked = e.target.checked;
-                });
-            });
-
-            // --- Action Bar ---
-            const btnResetPassword = document.getElementById('btnResetPassword');
-            const formResetPassword = document.getElementById('formResetPassword');
-            const rows = document.querySelectorAll('.student-row');
-            let selectedRow = null;
-
-            const resetButtons = () => {
-                if(btnResetPassword) btnResetPassword.disabled = true;
-            };
-
-            rows.forEach(row => {
-                row.addEventListener('click', (e) => {
-                    // Jangan trigger jika klik checkbox
-                    if (e.target.matches('input[type="checkbox"]')) return;
-                    
-                    if (selectedRow) selectedRow.classList.remove('bg-blue-100', 'font-semibold');
-                    if (selectedRow === row) {
-                        selectedRow = null;
-                        resetButtons();
-                        return;
-                    }
-                    selectedRow = row;
-                    selectedRow.classList.add('bg-blue-100', 'font-semibold');
-
-                    const userId = selectedRow.dataset.userId;
-                    if (userId) {
-                        btnResetPassword.disabled = false;
-                        formResetPassword.action = selectedRow.dataset.resetUrl;
-                    } else {
-                        resetButtons();
-                    }
-                });
-            });
-
-            if(btnResetPassword) {
-                btnResetPassword.addEventListener('click', () => {
-                    if(selectedRow && confirm(`Yakin ingin reset password siswa ${selectedRow.dataset.studentName} ke default?`)) {
-                        formResetPassword.submit();
-                    }
-                });
-            }
-
-            resetButtons();
+        classFilter.addEventListener('change', submitFilter);
+        accountStatusFilter.addEventListener('change', submitFilter);
+        searchInput.addEventListener('keyup', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(submitFilter, 500);
         });
+        
+        const checkAll = document.getElementById('checkAll');
+        const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+        const btnResetPassword = document.getElementById('btnResetPassword');
+        const formResetPassword = document.getElementById('formResetPassword');
+        const rows = document.querySelectorAll('.student-row');
+        let selectedRow = null;
+
+        if (checkAll) {
+            checkAll.addEventListener('change', (e) => {
+                rowCheckboxes.forEach(checkbox => checkbox.checked = e.target.checked);
+            });
+        }
+        
+        const resetButtons = () => {
+            if(btnResetPassword) btnResetPassword.disabled = true;
+        };
+
+        rows.forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (e.target.matches('input[type="checkbox"]')) return;
+                
+                rows.forEach(r => r.classList.remove('bg-blue-100', 'font-semibold', 'ring-2', 'ring-blue-500'));
+                
+                if (selectedRow === row) {
+                    selectedRow = null;
+                    resetButtons();
+                    return;
+                }
+                selectedRow = row;
+                selectedRow.classList.add('bg-blue-100', 'font-semibold', 'ring-2', 'ring-blue-500');
+
+                if (selectedRow.dataset.userId) {
+                    btnResetPassword.disabled = false;
+                    formResetPassword.action = selectedRow.dataset.resetUrl;
+                } else {
+                    resetButtons();
+                }
+            });
+        });
+
+        if(btnResetPassword) {
+            btnResetPassword.addEventListener('click', () => {
+                if(selectedRow && confirm(`Yakin ingin reset password siswa ${selectedRow.dataset.studentName} ke default?`)) {
+                    formResetPassword.submit();
+                }
+            });
+        }
+
+        resetButtons();
+    });
     </script>
     @endpush
 </x-app-layout>

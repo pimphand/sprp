@@ -1,12 +1,9 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
 if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
 if (!\defined('PHP_BOLT_KEY')) {
     $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
     \define('PHP_BOLT_KEY', $env);
 }
 return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##trYaDRkRHxwNDxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7SEgFOe2tiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjvGxogHhsYGBEe57YhHxHM9RgYIRkVGg0gEQj0ICAcCP4REBUeEQ8g/hEfHBsaHxHntiEfEcz1GBghGRUaDSARCPQgIBwI/hEdIREfIOe2IR8RzPUYGCEZFRoNIBEIAhURIwgCFREj57a2DxgNHx/M8RkNFRgCER4VEhUPDSAVGxr8HhsZHCDvGxogHhsYGBEezBEkIBEaEB/M7xsaIB4bGBgRHrYntszMzMzb1ta2zMzMzMzWzPAVHxwYDSXMIBQRzBEZDRUYzCIRHhUSFQ8NIBUbGswcHhsZHCDatszMzMzM1tu2zMzMzBwhDhgVD8wSIRoPIBUbGswLCxUaIhsXEdT+ER0hER8gzNAeER0hER8g1ebM/hEQFR4RDyD+ER8cGxofESgCFREjtszMzMwntszMzMzMzMzMHhEgIR4azNAeER0hER8g2eohHxEe1NXZ6hQNHwIRHhUSFREQ8RkNFRjU1bbMzMzMzMzMzMzMzMzMzMzMzMzMzOvMHhEQFR4RDyDU1dnqFRogERoQERDUHhshIBHU0xANHxQOGw0eENPYzA0OHxsYISAR5swSDRgfEdXVtszMzMzMzMzMzMzMzMzMzMzMzMzM5swiFREj1NMNISAU2iIRHhUSJdkRGQ0VGNPV57bMzMzMKbYptg==
+##!!!##tLQYCxcPHRoLDQ/K6xoaBvIeHhoG7RkYHhwZFhYPHB0G6x8eEuW0tB8dD8rrGhoG8h4eGgbtGRgeHBkWFg8cHQbtGRgeHBkWFg8c5bQfHQ/K8xYWHxcTGAseDwbyHh4aBvwPDhMcDw0e/A8dGhkYHQ/ltB8dD8rzFhYfFxMYCx4PBvIeHhoG/A8bHw8dHuW0Hx0PyvMWFh8XExgLHg8GABMPIQYAEw8h5bS0DRYLHR3K7xcLExYADxwTEBMNCx4TGRj6HBkXGh7tGRgeHBkWFg8cyg8iHg8YDh3K7RkYHhwZFhYPHLQltMrKysrZ1NS0ysrKysrUyu4THRoWCyPKHhIPyg8XCxMWyiAPHBMQEw0LHhMZGMoaHBkXGh7YtMrKysrK1Nm0ysrKyhofDBYTDcoQHxgNHhMZGMoJCRMYIBkVD9L8DxsfDx0eys4cDxsfDx0e0+TK/A8OExwPDR78Dx0aGRgdDyYAEw8htMrKysoltMrKysrKysrKHA8eHxwYys4cDxsfDx0e1+gfHQ8c0tPX6BILHQAPHBMQEw8O7xcLExbS07TKysrKysrKysrKysrKysrKysrKyunKHA8OExwPDR7S09foExgeDxgODw7SHBkfHg/S0Q4LHRIMGQscDtHWygsMHRkWHx4P5MoQCxYdD9PTtMrKysrKysrKysrKysrKysrKysrK5MogEw8h0tELHx4S2CAPHBMQI9cPFwsTFtHT5bTKysrKJ7QntA==

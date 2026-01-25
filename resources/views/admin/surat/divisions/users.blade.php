@@ -30,7 +30,7 @@
 
                 <div class="flex items-center gap-4 mt-6">
                     <button type="submit" class="btn btn-primary px-4 py-2">Simpan Perubahan</button>
-                    <a href="{{ route('admin.surat.divisions') }}" class="btn px-4 py-2">Kembali</a>
+                    <a href="{{ route('admin.surat.settings') }}" class="btn px-4 py-2">Kembali</a>
                 </div>
             </div>
         </form>

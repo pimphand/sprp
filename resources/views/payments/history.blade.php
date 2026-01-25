@@ -5,6 +5,8 @@
         </h2>
     </x-slot>
 
+    @include('payments.partials.lock_modal')
+
     <div class="space-y-8">
         <div class="bg-white shadow-sm sm:rounded-lg">
             <div class="p-6 text-gray-900" x-data="historyPage()">

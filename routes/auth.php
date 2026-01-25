@@ -1,12 +1,63 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
-if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
-if (!\defined('PHP_BOLT_KEY')) {
-    $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
-    \define('PHP_BOLT_KEY', $env);
-}
-return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##trYhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7SEgFAjtISAUERogFQ8NIBEQ/xEfHxUbGu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtISAUCO8bGhIVHhkNDhgR/A0fHyMbHhDvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7SEgFAjxGQ0VGAIRHhUSFQ8NIBUbGvobIBUSFQ8NIBUbGu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtISAUCPEZDRUYAhEeFRIVDw0gFRsa/B4bGRwg7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0hIBQI+hEj/A0fHyMbHhDvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7SEgFAj8DR8fIxseEO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtISAUCPwNHx8jGx4Q/hEfESD4FRoX7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0hIBQI/hETFR8gER4REAEfER7vGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7SEgFAgCER4VEiXxGQ0VGO8bGiAeGxgYER7ntiEfEcz1GBghGRUaDSARCP8hHBwbHiAI8g0PDRARHwj+GyEgEee2tv4bISAR5uYZFRAQGBEjDR4R1NMTIREfINPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzb1rbMzMzM29vM/iEgEcweERMVHyAeDR8VzBAVGhsaDRcgFRIXDRrMDRMNHswgFRANF8wNEA3MJQ0aE8wOFR8NzBkRGhANEiANHswfERoQFR4V2rbMzMzM29vM7RchGswQFQ4hDSDMGxgRFMztEBkVGtq2zMzMzP4bISAR5uYTESDU0x4RExUfIBEe09jMB/4RExUfIBEeERABHxEe7xsaIB4bGBgRHubmDxgNHx/YzNMPHhENIBHTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTHhETFR8gER7T1ee2tszMzMz+GyEgEebmHBsfINTTHhETFR8gER7T2MwH/hETFR8gER4REAEfER7vGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R0wnV57bMzMzM1tu2tszMzMz+GyEgEebmExEg1NMYGxMVGtPYzAftISAUERogFQ8NIBEQ/xEfHxUbGu8bGiAeGxgYER7m5g8YDR8f2MzTDx4RDSAR0wnVtszMzMzMzMzMzMzMzMzMzMzZ6hoNGRHU0xgbExUa09XntrbMzMzM/hshIBHm5hwbHyDU0xgbExUa09jMB+0hIBQRGiAVDw0gERD/ER8fFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEdMJ1ee2tszMzMz+GyEgEebmExEg1NMSGx4TGyDZHA0fHyMbHhDT2MwH/A0fHyMbHhD+ER8RIPgVGhfvGxogHhsYGBEe5uYPGA0fH9jM0w8eEQ0gEdMJ1bbMzMzMzMzMzMzMzMzMzMzM2eoaDRkR1NMcDR8fIxseENoeER0hER8g09XntrbMzMzM/hshIBHm5hwbHyDU0xIbHhMbINkcDR8fIxseENPYzAf8DR8fIxseEP4RHxEg+BUaF+8bGiAeGxgYER7m5g8YDR8f2MzTHyAbHhHTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTHA0fHyMbHhDaERkNFRjT1ee2tszMzMz+GyEgEebmExEg1NMeER8RINkcDR8fIxseENsnIBsXERop09jMB/oRI/wNHx8jGx4Q7xsaIB4bGBgRHubmDxgNHx/YzNMPHhENIBHTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTHA0fHyMbHhDaHhEfESDT1ee2tszMzMz+GyEgEebmHBsfINTTHhEfESDZHA0fHyMbHhDT2MwH+hEj/A0fHyMbHhDvGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R0wnVtszMzMzMzMzMzMzMzMzMzMzZ6hoNGRHU0xwNHx8jGx4Q2h8gGx4R09XntinV57a2/hshIBHm5hkVEBAYESMNHhHU0w0hIBTT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzM/hshIBHm5hMRINTTIhEeFRIl2REZDRUY09jM8RkNFRgCER4VEhUPDSAVGxr8HhsZHCDvGxogHhsYGBEe5uYPGA0fH9W2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTIhEeFRIVDw0gFRsa2hobIBUPEdPV57a2zMzMzP4bISAR5uYTESDU0yIRHhUSJdkRGQ0VGNsnFRAp2ycUDR8UKdPYzAIRHhUSJfEZDRUY7xsaIB4bGBgRHubmDxgNHx/VtszMzMzMzMzMzMzMzMzMzMzZ6hkVEBAYESMNHhHUB9MfFRMaERDT2MzTIBQeGyAgGBHm4tjd0wnVtszMzMzMzMzMzMzMzMzMzMzZ6hoNGRHU0yIRHhUSFQ8NIBUbGtoiER4VEiXT1ee2tszMzMz+GyEgEebmHBsfINTTERkNFRjbIhEeFRIVDw0gFRsa2RobIBUSFQ8NIBUbGtPYzAfxGQ0VGAIRHhUSFQ8NIBUbGvobIBUSFQ8NIBUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHyAbHhHTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGRUQEBgRIw0eEdTTIBQeGyAgGBHm4tjd09W2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTIhEeFRIVDw0gFRsa2h8RGhDT1ee2tszMzMz+GyEgEebmExEg1NMPGxoSFR4Z2RwNHx8jGx4Q09jMB+8bGhIVHhkNDhgR/A0fHyMbHhDvGxogHhsYGBEe5uYPGA0fH9jM0x8UGyPTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTHA0fHyMbHhDaDxsaEhUeGdPV57a2zMzMzP4bISAR5uYcGx8g1NMPGxoSFR4Z2RwNHx8jGx4Q09jMB+8bGhIVHhkNDhgR/A0fHyMbHhDvGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R0wnV57a2zMzMzP4bISAR5uYcISDU0xwNHx8jGx4Q09jMB/wNHx8jGx4Q7xsaIB4bGBgRHubmDxgNHx/YzNMhHBANIBHTCdXZ6hoNGRHU0xwNHx8jGx4Q2iEcEA0gEdPV57a2zMzMzP4bISAR5uYcGx8g1NMYGxMbISDT2MwH7SEgFBEaIBUPDSAREP8RHx8VGxrvGxogHhsYGBEe5uYPGA0fH9jM0xARHyAeGyXTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTGBsTGyEg09XntinV5w==
+
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\EmailVerificationNotificationController;
+use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\VerifyEmailController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    /*
+    // Rute registrasi dinonaktifkan agar tidak ada yang bisa mendaftar sendiri.
+    // Akun dibuat oleh Admin.
+    Route::get('register', [RegisteredUserController::class, 'create'])
+                ->name('register');
+
+    Route::post('register', [RegisteredUserController::class, 'store']);
+    */
+
+    Route::get('login', [AuthenticatedSessionController::class, 'create'])
+                ->name('login');
+
+    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
+                ->name('password.request');
+
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+                ->name('password.email');
+
+    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+                ->name('password.reset');
+
+    Route::post('reset-password', [NewPasswordController::class, 'store'])
+                ->name('password.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('verify-email', EmailVerificationPromptController::class)
+                ->name('verification.notice');
+
+    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+                ->middleware(['signed', 'throttle:6,1'])
+                ->name('verification.verify');
+
+    Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+                ->middleware('throttle:6,1')
+                ->name('verification.send');
+
+    Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
+                ->name('password.confirm');
+
+    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+
+    Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+
+    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+                ->name('logout');
+});

@@ -17,12 +17,18 @@
                     {!! session('error') !!}
                 </div>
             @endif
-
+                @if(!$is_accessible)
+                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4" role="alert">
+                    <p class="font-bold">Mode Hanya Lihat</p>
+                    <p>Anda sedang melihat data untuk tahun ajaran yang tidak aktif. Penambahan, pengeditan, dan penghapusan data dinonaktifkan.</p>
+                </div>
+            @endif
             {{-- BIAYA MASSAL REGULER --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-8">
                 <div class="p-6 text-gray-900">
                     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
                         <h3 class="text-lg font-semibold">Biaya Massal Reguler (T.A. {{ session('selected_academic_year_id') ? \App\Models\AcademicYear::find(session('selected_academic_year_id'))->name : '' }})</h3>
+                        @if($is_accessible)
                         <div class="flex gap-2">
                             <a href="{{ route('bendahara.fee-types.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-sm">
                                 Tambah Jenis Biaya
@@ -31,6 +37,7 @@
                                 Tagihan Siswa Pindahan
                             </a>
                         </div>
+                        @endif
                     </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full bg-white">
@@ -65,7 +72,7 @@
                                         </td>
                                         <td class="py-2 px-4 text-center">{{ $feeType->bills_count }}</td>
                                         <td class="py-2 px-4 text-center">
-                                            @if($feeType->payments_count > 0)
+                                            @if($feeType->payments_count > 0 || !$is_accessible)
                                                 <span class="text-gray-400 text-xs italic">Terkunci</span>
                                             @else
                                                 <form action="{{ route('bendahara.fee-types.destroy', $feeType->id) }}" method="POST" class="inline">
@@ -117,7 +124,7 @@
                                             <td class="px-4 py-2">{{ $feeType->start_billing_date ? \Carbon\Carbon::parse($feeType->start_billing_date)->format('d-m-Y') : '-' }}</td>
                                             <td class="px-4 py-2 text-center">{{ $feeType->bills_count }}</td>
                                             <td class="px-4 py-2 text-center w-24">
-                                                @if($feeType->bills->first() && $feeType->bills->first()->payments->isNotEmpty())
+                                                @if(!$is_accessible || ($feeType->bills->first() && $feeType->bills->first()->payments->isNotEmpty()))
                                                     <span class="text-gray-400 text-xs italic">Terkunci</span>
                                                 @else
                                                     <form action="{{ route('bendahara.fee-types.destroy', $feeType->id) }}" method="POST" class="inline">
@@ -177,7 +184,7 @@
                                         </td>
                                         <td class="py-2 px-4 text-center">{{ $feeTemplate->bills_count }}</td>
                                         <td class="py-2 px-4 text-center">
-                                            @if($feeTemplate->payments_count > 0)
+                                            @if($feeTemplate->payments_count > 0 || !$is_accessible)
                                                 <span class="text-gray-400 text-xs italic">Terkunci (Sudah ada pembayaran)</span>
                                             @else
                                                 <form action="{{ route('bendahara.fee-types.destroy', $feeTemplate->id) }}" method="POST" class="inline">

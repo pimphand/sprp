@@ -35,9 +35,9 @@
         <div class="md:col-span-2 mb-2">
         <label class="inline-flex items-start gap-3">
             <input type="checkbox" id="is_optional" name="is_optional" value="1"
-                class="mt-1 rounded border-gray-300"
-                {{ old('is_optional', $feeType->is_optional ?? false) ? 'checked' : '' }}
-                {{ isset($hasPayments) && $hasPayments ? 'disabled' : '' }}>
+                   class="mt-1 rounded border-gray-300"
+                   {{ old('is_optional', $feeType->is_optional ?? false) ? 'checked' : '' }}
+                   {{ isset($hasPayments) && $hasPayments ? 'disabled' : '' }}>
             <span>
             <span class="font-semibold text-gray-800">Biaya Opsional</span>
             <span class="block text-sm text-gray-500">Menandai biaya sebagai sukarela / non-wajib.</span>

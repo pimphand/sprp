@@ -22,7 +22,6 @@
                 </div>
                 <div>
                     <label class="block mb-1 text-sm">Tahun Ajaran</label>
-                    {{-- Ganti input 'year' menjadi dropdown 'academic_year_id' --}}
                     <select name="academic_year_id" id="formAcademicYear" class="border rounded px-3 py-2 w-full text-sm">
                         @foreach(\App\Models\AcademicYear::orderBy('name','desc')->get() as $year)
                             <option value="{{ $year->id }}" @selected(session('selected_academic_year_id') == $year->id)>{{ $year->name }}</option>
@@ -37,8 +36,18 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="btn btn-primary px-4 py-2">Simpan</button>
-                    <button type="button" id="btnCancelEdit" class="hidden btn px-4 py-2">Batal Edit</button>
+                    
+                    {{-- ▼▼▼ PERBAIKAN TOMBOL SIMPAN ▼▼▼ --}}
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md transition-colors">
+                        Simpan
+                    </button>
+                    {{-- ▲▲▲ AKHIR PERBAIKAN ▲▲▲ --}}
+                    
+                    {{-- ▼▼▼ PERBAIKAN TOMBOL BATAL EDIT ▼▼▼ --}}
+                    <button type="button" id="btnCancelEdit" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-md transition-colors">
+                        Batal Edit
+                    </button>
+                    {{-- ▲▲▲ AKHIR PERBAIKAN ▲▲▲ --}}
                 </div>
             </form>
         </div>
@@ -48,7 +57,7 @@
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-semibold">Format Tersimpan</h3>
                 <div id="actionBar" class="inline-flex rounded-md shadow-sm" role="group">
-                    <button id="btnDelete" type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:bg-gray-400">
+                    <button id="btnDelete" type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:bg-gray-400" disabled>
                         Hapus
                     </button>
                 </div>
@@ -57,32 +66,32 @@
             <form id="deleteForm" method="POST" class="hidden">@csrf @method('DELETE')</form>
 
             <table class="min-w-full text-sm">
-    <thead class="bg-gray-50">
-        <tr>
-            <th class="p-2 text-left">Divisi</th>
-            <th class="p-2">Tahun Ajaran</th>  {{-- Ganti header --}}
-            <th class="p-2 text-left">Format</th>
-            <th class="p-2">Nomor Terakhir</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse($seqs as $s)
-            <tr class="sequence-row border-t hover:bg-blue-50 cursor-pointer"
-                data-id="{{ $s->id }}"
-                data-division-id="{{ $s->letter_division_id }}"
-                data-academic-year-id="{{ $s->academic_year_id }}" {{-- Ganti data attribute --}}
-                data-format="{{ $s->format }}"
-                data-current-number="{{ $s->current_number }}">
-                <td class="p-2">{{ $s->letterDivision->name ?? 'Umum' }}</td>
-                <td class="p-2 text-center">{{ $s->academicYear->name ?? '-' }}</td> {{-- Tampilkan nama tahun ajaran --}}
-                <td class="p-2 font-mono">{{ $s->format }}</td>
-                <td class="p-2 text-center">{{ $s->current_number }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="4" class="p-3 text-center">Belum ada format yang disimpan.</td></tr>
-        @endforelse
-    </tbody>
-</table>
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="p-2 text-left">Divisi</th>
+                        <th class="p-2">Tahun Ajaran</th>
+                        <th class="p-2 text-left">Format</th>
+                        <th class="p-2">Nomor Terakhir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($seqs as $s)
+                        <tr class="sequence-row border-t hover:bg-blue-50 cursor-pointer"
+                            data-id="{{ $s->id }}"
+                            data-division-id="{{ $s->letter_division_id }}"
+                            data-academic-year-id="{{ $s->academic_year_id }}"
+                            data-format="{{ $s->format }}"
+                            data-current-number="{{ $s->current_number }}">
+                            <td class="p-2">{{ $s->letterDivision->name ?? 'Umum' }}</td>
+                            <td class="p-2 text-center">{{ $s->academicYear->name ?? '-' }}</td>
+                            <td class="p-2 font-mono">{{ $s->format }}</td>
+                            <td class="p-2 text-center">{{ $s->current_number }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="p-3 text-center text-gray-500">Belum ada format yang disimpan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 
@@ -100,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const formTitle = document.getElementById('formTitle');
     const formMethod = document.getElementById('formMethod');
     const formDivision = document.getElementById('formDivision');
-    const formYear = document.getElementById('formYear');
+    const formAcademicYear = document.getElementById('formAcademicYear'); // Diperbarui
     const formFormat = document.getElementById('formFormat');
 
     const resetButtons = () => {
@@ -112,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
         form.action = '{{ route("admin.surat.sequences.store") }}';
         formMethod.value = 'POST';
         form.reset();
-        formYear.value = '{{ now()->year }}';
+        formAcademicYear.value = '{{ session('selected_academic_year_id') }}'; // Diperbarui
         formFormat.value = '{DIV}/{NNN}/{ROMAN_MONTH}/{YEAR}';
         btnCancelEdit.classList.add('hidden');
     };
@@ -134,25 +143,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const isUsed = parseInt(selectedRow.dataset.currentNumber) > 0;
             
-            // Atur tombol hapus
             btnDelete.disabled = isUsed;
 
-            // Jika belum dipakai, izinkan edit dan hapus
             if (!isUsed) {
-                // Populate form for editing
                 formTitle.textContent = 'Edit Format Tersimpan';
-                // Kita gunakan route store yang sama karena logic controller-nya updateOrCreate
                 form.action = '{{ route("admin.surat.sequences.store") }}'; 
-                formMethod.value = 'POST'; // method tetap POST
+                formMethod.value = 'POST';
                 
                 formDivision.value = selectedRow.dataset.divisionId || '';
-                formYear.value = selectedRow.dataset.year;
+                formAcademicYear.value = selectedRow.dataset.academicYearId; // Diperbarui
                 formFormat.value = selectedRow.dataset.format;
                 
                 btnCancelEdit.classList.remove('hidden');
 
             } else {
-                // Jika sudah dipakai, reset form dan jangan izinkan edit
                 resetForm();
                 alert('Format yang sudah digunakan tidak dapat diubah atau dihapus.');
             }

@@ -1,12 +1,9 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
 if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
 if (!\defined('PHP_BOLT_KEY')) {
     $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
     \define('PHP_BOLT_KEY', $env);
 }
 return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##thoNGREfHA0PEcztHBwI9CAgHAjvGxogHhsYGBEeH+e2tiEfEcz1GBghGRUaDSARCPQgIBwI/hEdIREfIOe2tg8YDR8fzO0PDRARGRUPBRENHv8RHx8VGxrvGxogHhsYGBEezBEkIBEaEB/M7xsaIB4bGBgRHrYntszMzMwcIQ4YFQ/MEiEaDyAVGxrMHxEg1P4RHSERHyDM0B4RHSERHyDVtszMzMwntszMzMzMzMzM0B4RHSERHyDZ6iINGBUQDSAR1AfTDQ8NEBEZFQ8LJRENHgsVENPM6erM0x4RHSEVHhEQKBEkFR8gH+YNDw0QERkVDwslEQ0eH9gVENMJ1ee2zMzMzMzMzMwfER8fFRsa1AfTHxEYEQ8gERALDQ8NEBEZFQ8LJRENHgsVENPM6erM0B4RHSERHyDZ6g0PDRARGRUPCyURDR4LFRAJ1ee2zMzMzMzMzMweESAhHhrMHhEQFR4RDyDU1dnqDg0PF9TV2eojFSAU1NMfIQ8PER8f09jM0wANFCEazA0WDR4NGswOER4UDR8VGMwQFSEODRTa09XntszMzMwptik=
+##!!!##tBgLFw8dGgsND8rrGhoG8h4eGgbtGRgeHBkWFg8cHeW0tB8dD8rzFhYfFxMYCx4PBvIeHhoG/A8bHw8dHuW0tA0WCx0dyusNCw4PFxMNAw8LHP0PHR0TGRjtGRgeHBkWFg8cyg8iHg8YDh3K7RkYHhwZFhYPHLQltMrKysoaHwwWEw3KEB8YDR4TGRjKHQ8e0vwPGx8PHR7KzhwPGx8PHR7TtMrKysoltMrKysrKysrKzhwPGx8PHR7X6CALFhMOCx4P0gXRCw0LDg8XEw0JIw8LHAkTDtHK5+jK0RwPGx8THA8OJg8iEx0eHeQLDQsODxcTDQkjDwscHdYTDtEH0+W0ysrKysrKysodDx0dExkY0gXRHQ8WDw0eDw4JCw0LDg8XEw0JIw8LHAkTDtHK5+jKzhwPGx8PHR7X6AsNCw4PFxMNCSMPCxwJEw4H0+W0ysrKysrKysocDx4fHBjKHA8OExwPDR7S09foDAsNFdLT5bTKysrKJ7Qn

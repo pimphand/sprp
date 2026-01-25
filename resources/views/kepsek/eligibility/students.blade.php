@@ -8,6 +8,13 @@
   </x-slot>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {{-- Banner readonly --}}
+    @if(!empty($readonly))
+      <div class="mt-4 p-3 rounded border bg-amber-50 border-amber-200 text-amber-800">
+        Ujian ini sudah selesai. Halaman dalam mode <strong>Hanya-Baca</strong>.
+      </div>
+    @endif
+
     {{-- Flash --}}
     @if(session('success'))
       <div class="mt-4 p-3 rounded border bg-green-50 border-green-200 text-green-800">
@@ -39,7 +46,7 @@
     </form>
   </div>
 
-  {{-- ===== Sticky Action Bar (muncul saat memilih siswa) ===== --}}
+  {{-- ===== Sticky Action Bar ===== --}}
   <div id="sticky-region" class="sticky top-20 z-10">
     <div id="action-bar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="rounded-lg border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70 shadow-sm">
@@ -59,38 +66,40 @@
               Tampilkan Detail
             </button>
 
-            {{-- Alasan grant (wajib diisi) --}}
-            <input id="reasonInput" type="text" placeholder="Tulis alasan singkat…"
-                   class="hidden sm:block w-64 rounded-md border-gray-300 text-sm">
+            @unless(!empty($readonly))
+              {{-- Alasan grant --}}
+              <input id="reasonInput" type="text" placeholder="Tulis alasan singkat…"
+                     class="hidden sm:block w-64 rounded-md border-gray-300 text-sm">
 
-            {{-- Grant --}}
-            <form id="formGrant" method="POST" class="contents" action="">
-              @csrf
-              <input type="hidden" name="action" value="grant">
-              <input type="hidden" name="reason" id="grantReason">
-              <button id="btnGrant" type="submit"
-                      class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white disabled:opacity-50"
-                      disabled>
-                Beri Dispensasi
-              </button>
-            </form>
+              {{-- Grant --}}
+              <form id="formGrant" method="POST" class="contents" action="">
+                @csrf
+                <input type="hidden" name="action" value="grant">
+                <input type="hidden" name="reason" id="grantReason">
+                <button id="btnGrant" type="submit"
+                        class="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white disabled:opacity-50"
+                        disabled>
+                  Beri Dispensasi
+                </button>
+              </form>
 
-            {{-- Revoke --}}
-            <form id="formRevoke" method="POST" class=" hidden" action="">
-              @csrf
-              <input type="hidden" name="action" value="revoke">
-              <button id="btnRevoke" type="submit"
-                      class="px-3 py-1.5 text-sm rounded-md bg-red-600 text-white">
-                Cabut
-              </button>
-            </form>
+              {{-- Revoke --}}
+              <form id="formRevoke" method="POST" class="hidden" action="">
+                @csrf
+                <input type="hidden" name="action" value="revoke">
+                <button id="btnRevoke" type="submit"
+                        class="px-3 py-1.5 text-sm rounded-md bg-red-600 text-white">
+                  Cabut
+                </button>
+              </form>
+            @endunless
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  {{-- ===== Detail Keuangan (dirender saat toggle, isi dari data baris yang dipilih) ===== --}}
+  {{-- ===== Detail Keuangan ===== --}}
   <div id="detail-wrap" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
     <div class="rounded-lg border bg-white shadow-sm overflow-x-auto">
       <table class="min-w-full">
@@ -189,6 +198,8 @@
   @push('scripts')
 <script>
 (function(){
+  const READ_ONLY = {{ !empty($readonly) ? 'true' : 'false' }};
+
   const actionBar   = document.getElementById('action-bar');
   const detailWrap  = document.getElementById('detail-wrap');
   const detailBody  = document.getElementById('detail-body');
@@ -208,14 +219,24 @@
   const EXAM_ID = {{ $exam->id }};
   const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
 
-  // === FIX: sinkronisasi alasan TANPA mematikan tombol ===
   function syncGrantButton(){
-    grantReason.value = (reasonInput?.value || '').trim();
+    if (!READ_ONLY && grantReason && reasonInput) {
+      grantReason.value = (reasonInput.value || '').trim();
+    }
   }
   reasonInput?.addEventListener('input', syncGrantButton);
 
-  // === Validasi saat submit (fallback prompt untuk layar kecil / alasan kosong) ===
+  if (READ_ONLY) {
+    // Pastikan semua kontrol aksi non-aktif
+    if (btnGrant) btnGrant.disabled = true;
+  }
+
   formGrant?.addEventListener('submit', function(e){
+    if (READ_ONLY) {
+      e.preventDefault();
+      alert('Masa ujian telah berakhir. Halaman hanya-baca.');
+      return;
+    }
     let reason = (reasonInput?.value || '').trim();
     if (reason.length < 3) {
       reason = (prompt('Alasan pemberian dispensasi (min 3 karakter):', reason) || '').trim();
@@ -265,7 +286,7 @@
       .replace('__EX__', EXAM_ID).replace('__ST__', studentId);
   }
 
-  // === Klik baris siswa ===
+  // Klik baris siswa
   document.addEventListener('click', function(e){
     const row = e.target.closest('[data-student-row]');
     if (!row) return;
@@ -290,28 +311,26 @@
     `;
 
     const actUrl = buildActionUrl(sid);
-    formGrant.action  = actUrl;
-    formRevoke.action = actUrl;
+    if (formGrant)  formGrant.action  = actUrl;
+    if (formRevoke) formRevoke.action = actUrl;
 
-    if (hasDisp){
-      formRevoke.classList.remove('hidden');
-      formGrant.classList.add('hidden');
-    }else{
-      formGrant.classList.remove('hidden');
-      formRevoke.classList.add('hidden');
-      // === FIX: enable tombol setelah pilih siswa ===
-      btnGrant.disabled = false;
-    }
+    @unless(!empty($readonly))
+      if (hasDisp){
+        formRevoke?.classList.remove('hidden');
+        formGrant?.classList.add('hidden');
+      } else {
+        formGrant?.classList.remove('hidden');
+        formRevoke?.classList.add('hidden');
+        btnGrant && (btnGrant.disabled = false);
+      }
+      if (reasonInput) reasonInput.value = '';
+      syncGrantButton();
+    @endunless
 
-    // reset alasan on select + sinkron
-    if (reasonInput) reasonInput.value = '';
-    syncGrantButton();
-
-    // render detail dari dataset
     try { renderDetails(JSON.parse(row.dataset.debts || '[]')); }
     catch { renderDetails([]); }
 
-    actionBar.classList.remove('hidden');
+    actionBar?.classList.remove('hidden');
 
     const region = document.getElementById('sticky-region');
     if (region) window.scrollTo({ top: region.offsetTop - 12, behavior:'smooth' });

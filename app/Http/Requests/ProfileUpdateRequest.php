@@ -1,12 +1,9 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
 if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
 if (!\defined('PHP_BOLT_KEY')) {
     $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
+    if ($env === false || $env === '') { throw new \RuntimeException('PHP_BOLT_KEY missing (env)'); }
     \define('PHP_BOLT_KEY', $env);
 }
 return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##trYaDRkRHxwNDxHM7RwcCPQgIBwI/hEdIREfIB/ntrYhHxHM7RwcCPkbEBEYHwgBHxEe57YhHxHM9RgYIRkVGg0gEQjyGyEaEA0gFRsaCPQgIBwI8hseGf4RHSERHyDntiEfEcz1GBghGRUaDSARCAINGBUQDSAVGxoI/iEYEee2tg8YDR8fzPweGxIVGBEBHBANIBH+ER0hER8gzBEkIBEaEB/M8hseGf4RHSERHyC2J7bMzMzM29bWtszMzMzM1szzESDMIBQRzCINGBUQDSAVGxrMHiEYER/MIBQNIMwNHBwYJcwgG8wgFBHMHhEdIREfINq2zMzMzMzWtszMzMzM1szsHhEgIR4azA0eHg0l6B8gHhUaE9jMCPUYGCEZFRoNIBEI7xsaIB4NDyAfCAINGBUQDSAVGxoIAg0YFRANIBUbGv4hGBEoDR4eDSXoGRUkERDqKB8gHhUaE+q2zMzMzMzW27bMzMzMHCEOGBUPzBIhGg8gFRsazB4hGBEf1NXmzA0eHg0ltszMzMwntszMzMzMzMzMHhEgIR4azAe2zMzMzMzMzMzMzMzM0xoNGRHTzOnqzAfTHhEdIRUeERDT2MzTHyAeFRoT09jM0xkNJObe4eHTCdi2zMzMzMzMzMzMzMzM0xEZDRUY08zp6swHtszMzMzMzMzMzMzMzMzMzMzTHhEdIRUeERDT2LbMzMzMzMzMzMzMzMzMzMzM0x8gHhUaE9PYtszMzMzMzMzMzMzMzMzMzMzTGBsjER4PDR8R09i2zMzMzMzMzMzMzMzMzMzMzNMRGQ0VGNPYtszMzMzMzMzMzMzMzMzMzMzTGQ0k5t7h4dPYtszMzMzMzMzMzMzMzMzMzMz+IRgR5uYhGhUdIRHUAR8RHubmDxgNHx/V2eoVExobHhHU0CAUFR/Z6iEfER7U1dnqFRDV2LbMzMzMzMzMzMzMzMwJ2LbMzMzMzMzMzAnntszMzMwptim2
+##!!!##tLQYCxcPHRoLDQ/K6xoaBvIeHhoG/A8bHw8dHh3ltLQfHQ/K6xoaBvcZDg8WHQb/HQ8c5bQfHQ/K8xYWHxcTGAseDwbwGR8YDgseExkYBvIeHhoG8BkcF/wPGx8PHR7ltB8dD8rzFhYfFxMYCx4PBgALFhMOCx4TGRgG/B8WD+W0tA0WCx0dyvocGRATFg//Gg4LHg/8DxsfDx0eyg8iHg8YDh3K8BkcF/wPGx8PHR60JbTKysrK2dTUtMrKysrK1MrxDx7KHhIPyiALFhMOCx4TGRjKHB8WDx3KHhILHsoLGhoWI8oeGcoeEg/KHA8bHw8dHti0ysrKysrUtMrKysrK1MrqHA8eHxwYygscHAsj5h0eHBMYEdbKBvMWFh8XExgLHg8G7RkYHhwLDR4dBgALFhMOCx4TGRgGAAsWEw4LHhMZGPwfFg8mCxwcCyPmFxMiDw7oJh0eHBMYEei0ysrKysrU2bTKysrKGh8MFhMNyhAfGA0eExkYyhwfFg8d0tPkygscHAsjtMrKysoltMrKysrKysrKHA8eHxwYygW0ysrKysrKysrKysrK0RgLFw/RyufoygXRHA8bHxMcDw7R1srRHR4cExgR0dbK0RcLIuTc39/RB9a0ysrKysrKysrKysrK0Q8XCxMW0crn6MoFtMrKysrKysrKysrKysrKysrRHA8bHxMcDw7R1rTKysrKysrKysrKysrKysrK0R0eHBMYEdHWtMrKysrKysrKysrKysrKysrRFhkhDxwNCx0P0da0ysrKysrKysrKysrKysrKytEPFwsTFtHWtMrKysrKysrKysrKysrKysrRFwsi5Nzf39HWtMrKysrKysrKysrKysrKysr8HxYP5OQfGBMbHw/S/x0PHOTkDRYLHR3T1+gTERgZHA/Szh4SEx3X6B8dDxzS09foEw7T1rTKysrKysrKysrKysoH1rTKysrKysrKygfltMrKysontCe0

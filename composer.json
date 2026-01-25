@@ -12,6 +12,7 @@
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^3.1",
+        "setasign/fpdi-fpdf": "^2.3",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/browsershot": "^5.0",
         "spatie/laravel-permission": "^6.21"
@@ -37,7 +38,8 @@
         },
         "files": [
             "app/Helpers/helpers.php",
-            "app/Support/helpers.php"
+            "app/Support/helpers.php",
+            "app/Helpers/SchoolSubjectHelper.php"
         ],
         "exclude-from-classmap": [
             "vendor/dompdf/php-svg-lib"

@@ -34,6 +34,18 @@
                             </td>
                             <td class="px-3 py-2 whitespace-nowrap align-top" rowspan="{{ $paymentGroup->count() }}">
                                 {{ $firstPayment->student->full_name }}
+                                @php $__pipText = $pipBadges[$payment->student_id] ?? null; @endphp
+                                @if($__pipText)
+                                    @php
+                                        $__pipClass = 'text-blue-600';
+                                        if (str_contains($__pipText, 'Sudah Dicairkan (Belum Lapor')) {
+                                            $__pipClass = 'text-rose-600';
+                                        } elseif (str_contains($__pipText, 'Aktivasi (Belum Lapor)')) {
+                                            $__pipClass = 'text-amber-600';
+                                        }
+                                    @endphp
+                                    <div class="text-xs font-semibold {{ $__pipClass }} mt-0.5">({{ $__pipText }})</div>
+                                @endif
                                 <p class="text-xs text-gray-500">NIS: {{ $firstPayment->student->nis }}</p>
                             </td>
                         @endif

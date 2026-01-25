@@ -39,20 +39,29 @@
         </div>
     </div>
     
-    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-        <h3 class="text-lg font-semibold text-gray-800 border-b pb-2 mb-6">Pilihan Jurusan</h3>
-        <div>
-            <label for="major_id" class="block text-sm font-medium text-gray-700">Pilih Jurusan yang Diinginkan <span class="text-red-600">*</span></label>
-            <select name="major_id" id="major_id" class="mt-1 form-select w-full rounded-md border-gray-300 shadow-sm" required>
-                <option value="">-- Pilih Jurusan --</option>
-                @foreach($majors as $major)
-                    <option value="{{ $major->id }}"
-                            @selected(old('major_id', $student->ppdbRegistration?->major_id) == $major->id)>
-                        {{ $major->name }}
-                    </option>
-                @endforeach
-            </select>
-            @error('major_id') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
+    @if($showMajorSection)
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800 border-b pb-2 mb-6">Pilihan Jurusan</h3>
+            <div>
+                <label for="major_id" class="block text-sm font-medium text-gray-700">
+                    Pilih Jurusan yang Diinginkan
+                    @if($requiresMajor)
+                        <span class="text-red-600">*</span>
+                    @else
+                        <span class="text-xs text-gray-500">(Opsional)</span>
+                    @endif
+                </label>
+                <select name="major_id" id="major_id" class="mt-1 form-select w-full rounded-md border-gray-300 shadow-sm" @if($requiresMajor) required @endif>
+                    <option value="">-- Pilih Jurusan --</option>
+                    @foreach($majors as $major)
+                        <option value="{{ $major->id }}"
+                                @selected(old('major_id', $student->ppdbRegistration?->major_id) == $major->id)>
+                            {{ $major->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('major_id') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
+            </div>
         </div>
-    </div>
+    @endif
 </div>

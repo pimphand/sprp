@@ -1,12 +1,72 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
-if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
-if (!\defined('PHP_BOLT_KEY')) {
-    $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
-    }
-    \define('PHP_BOLT_KEY', $env);
-}
-return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##uba5tiEfEcz1GBghGRUaDSARCPQgIBwI/hEdIREfIOe5tiEfEcz1GBghGRUaDSARCP8hHBwbHiAI8g0PDRARHwj+GyEgEee5tiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtHBUI/hETFRsa7xsaIB4bGBgRHue5tiEfEcztHBwI+RsQERgfCP8PFBsbGP4REhEeERoPEee5trm229vM/w0gIdkfDSAhGiUNzBEaEBwbFRogzBgbGxchHMwfERcbGA0UzNQcDR8gFRcNGswgFRANF8wNEA3MJQ0aE8wYDRUazBARGhMNGswaDRkN2wH++MwfDRkN1bm2/hshIBHm5hMRINTTHw8UGxsY2RgbGxchHNPYzBIhGg8gFRsazNT+ER0hER8gzNAeER0hER8g1cwnubbMzMzM0B3M6cwgHhUZ1NQfIB4VGhPVzNAeER0hER8g2eodIREeJdTTHdPY09PV1ee5tszMzMwVEszU0B3M6enpzNPT1cweESAhHhrMHhEfHBsaHxHU1dnqFh8bGtQHCdXnuba5tszMzMzQHhsjH8zpzP8PFBsbGP4REhEeERoPEebmHSERHiXU1bm2zMzMzMzMzMzZ6iMUER4R1BIa1NAj1enq0CPZ6iMUER4R1NMaDRkR09jTGBUXEdPYztEn0B0p0c7VubbMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzNnqGx4DFBEeEdTTGhwfGtPY0xgVFxHT2M7RJ9AdKdHO1dW5tszMzMzMzMzM2eobHhARHu4l1NMaDRkR09XZ6hgVGRUg1N7h1bm2zMzMzMzMzMzZ6hMRINQH0xUQ09jTGg0ZEdPY0xocHxrT2NMNEBAeER8f0wnV57m2ubbMzMzMHhEgIR4azB4RHxwbGh8R1NXZ6hYfGxrU0B4bIx/Z6hkNHNQSGtTQH9Xp6ge5tszMzMzMzMzM0xUQ08zMzMzMzOnqzNQfIB4VGhPVzNAf2eoVENi5tszMzMzMzMzM0xgNDhEY08zMzOnqzNAf2eoaDRkR2Lm2zMzMzMzMzMzTGhwfGtPMzMzM6erM0B/Z6hocHxrYubbMzMzMzMzMzNMNEBAeER8f08zp6szQH9nqDRAQHhEfH9i5tszMzMwJ1dXnubYp1dnqGg0ZEdTTDRwV2h8PFBsbGNoYGxsXIRzT1ee5trm2/hshIBHm5hweERIVJNTTHhETFRsaH9PV2eoTHhshHNQSIRoPIBUbGszU1cwnubbMzMzM/hshIBHm5hMRINTT2xweGyIVGg8RH9PYzAf+ERMVGxrvGxogHhsYGBEe5uYPGA0fH9jM0xweGyIVGg8RH9MJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aHB4bIhUaDxEf09XnubbMzMzM/hshIBHm5hMRINTT2xweGyIVGg8R2ycVECnT2MwH/hETFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMcHhsiFRoPEdMJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aHB4bIhUaDxHT1ee5trm2zMzMzP4bISAR5uYTESDU09seERMRGg8VER/bJxweGyIVGg8R9RAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHhETERoPFREf0wnV2eoaDRkR1NMNHBXaHhETFRsaH9oeERMRGg8VER/T1ee5tszMzMz+GyEgEebmExEg1NPbHhETERoPJdsnFRAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHhETERoPJdMJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aHhETERoPJdPV57m2ubbMzMzM/hshIBHm5hMRINTT2xAVHyAeFQ8gH9snHhETERoPJfUQKdPYzAf+ERMVGxrvGxogHhsYGBEe5uYPGA0fH9jM0xAVHyAeFQ8gH9MJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aEBUfIB4VDyAf09XnubbMzMzM/hshIBHm5hMRINTT2xAVHyAeFQ8g2ycVECnT2MwH/hETFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMQFR8gHhUPINMJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aEBUfIB4VDyDT1ee5trm2zMzMzP4bISAR5uYTESDU09siFRgYDRMRH9snEBUfIB4VDyD1ECnT2MwH/hETFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMiFRgYDRMRH9MJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aIhUYGA0TER/T1ee5tszMzMz+GyEgEebmExEg1NPbIhUYGA0TEdsnFRAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTIhUYGA0TEdMJ1dnqGg0ZEdTTDRwV2h4RExUbGh/aIhUYGA0TEdPV57m2KdXnuba5tg==
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\RegionController;
+use App\Http\Controllers\Api\YayasanDashboardController;
+use App\Models\SchoolReference;
+use App\Http\Controllers\Api\YayasanReportController;
+use App\Http\Controllers\Api\YayasanArrearsController;
+use App\Http\Controllers\Api\YayasanFeeTypeReportController;
+use App\Http\Controllers\Api\YayasanReportRecapController;
+use App\Http\Controllers\Api\TransferStudentController;
+
+// Lookup sekolah (dipakai yayasan atau front-end lain)
+Route::get('school-lookup', function (Request $request) {
+    $q = trim((string) $request->query('q',''));
+    if ($q === '') return response()->json([]);
+
+    $rows = SchoolReference::query()
+        ->where(fn($w)=>$w->where('name','like',"%{$q}%")
+                         ->orWhere('npsn','like',"%{$q}%"))
+        ->orderBy('name')->limit(25)
+        ->get(['id','name','npsn','address']);
+
+    return response()->json($rows->map(fn($s)=>[
+        'id'      => (string) $s->id,
+        'label'   => $s->name,
+        'npsn'    => $s->npsn,
+        'address' => $s->address,
+    ]));
+})->name('api.school.lookup');
+
+// Pindahkan blok "regions" dari web.php ke sini, lalu hapus yang di web.php
+Route::prefix('regions')->group(function () {
+    Route::get('/provinces', [RegionController::class, 'provinces'])->name('api.regions.provinces');
+    Route::get('/province/{id}', [RegionController::class, 'province'])->name('api.regions.province');
+    Route::get('/regencies/{provinceId}', [RegionController::class, 'regencies'])->name('api.regions.regencies');
+    Route::get('/regency/{id}', [RegionController::class, 'regency'])->name('api.regions.regency');
+    Route::get('/districts/{regencyId}', [RegionController::class, 'districts'])->name('api.regions.districts');
+    Route::get('/district/{id}', [RegionController::class, 'district'])->name('api.regions.district');
+    Route::get('/villages/{districtId}', [RegionController::class, 'villages'])->name('api.regions.villages');
+    Route::get('/village/{id}', [RegionController::class, 'village'])->name('api.regions.village');
+});
+
+// Semua API yang diakses yayasan → wajib X-Spr-School-Key
+Route::prefix('yayasan')->middleware('school.api')->group(function () {
+    Route::get('dashboard-summary', [YayasanDashboardController::class, 'summary'])
+        ->name('api.yayasan.dashboard-summary');
+
+    Route::prefix('reports')->group(function () {
+        Route::get('daily-income/summary',      [YayasanReportController::class, 'dailyIncomeSummary']);
+        Route::get('daily-income/transactions', [YayasanReportController::class, 'dailyIncomeTransactions']);
+    });
+
+    Route::get('arrears-summary',          [YayasanArrearsController::class,     'summary'])->name('api.yayasan.arrears-summary');
+    Route::get('arrears-class-details',    [YayasanArrearsController::class,     'classDetails'])->name('api.yayasan.arrears-class-details');
+    Route::get('arrears-student-details',  [YayasanArrearsController::class,     'studentDetails'])->name('api.yayasan.arrears-student-details');
+
+    Route::get('reports/fee-types',        [YayasanFeeTypeReportController::class, 'getReportData'])->name('api.yayasan.reports.fee-types');
+
+    Route::get('get-classes',                      [YayasanReportRecapController::class, 'getClassesForYear'])->name('api.yayasan.get-classes');
+    Route::get('reports/recapitulation',           [YayasanReportRecapController::class, 'getRecapData'])->name('api.yayasan.reports.recapitulation');
+    Route::get('reports/recapitulation-vertical',  [YayasanReportRecapController::class, 'getRecapVerticalData'])->name('api.yayasan.reports.recapitulation-vertical');
+});
+
+// API transfer siswa lintas sekolah via exit_transfer_key
+Route::prefix('transfer')
+    ->middleware('school_transfer_api') // 🔒 pakai SCHOOL_API_KEY
+    ->group(function () {
+        Route::post('lookup-by-key',  [TransferStudentController::class, 'lookupByKey']);
+        Route::post('invalidate-key', [TransferStudentController::class, 'invalidateKey']);
+    });

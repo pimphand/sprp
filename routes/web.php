@@ -1,12 +1,1207 @@
 <?php
-// phpBolt stub (no BOM). Jangan ubah urutan baris di bawah.
-if (!\function_exists('bolt_decrypt')) { throw new \RuntimeException('phpBolt loader missing'); }
-if (!\defined('PHP_BOLT_KEY')) {
-    $env = \getenv('PHP_BOLT_KEY');
-    if ($env === false || $env === '') {
-        throw new \RuntimeException('PHP_BOLT_KEY missing (env)');
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+
+/*
+|--------------------------------------------------------------------------
+| USE: Controllers
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\PublicValidationController;
+use App\Http\Controllers\PublicLessonPlanValidationController;
+use App\Http\Controllers\PublicSchoolCalendarValidationController;
+
+// Umum
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AcademicYearSessionController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\MajorController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\SchoolController;
+use App\Http\Controllers\FeeTypeController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentLockController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ArrearsController;
+use App\Http\Controllers\PaymentReceiptChromeController;
+use App\Http\Controllers\HistoricalDataController;
+use App\Http\Controllers\FeeTypeStatsController;
+use App\Http\Controllers\LetterController;
+use App\Http\Controllers\IncomingLetterController;
+
+// Yayasan
+use App\Http\Controllers\Yayasan\DashboardController as YayasanDashboard;
+use App\Http\Controllers\Yayasan\ReportController as YayasanReport;
+use App\Http\Controllers\Yayasan\AcademicYearController as YayasanAcademicYearController;
+
+
+// Admin Sekolah
+use App\Http\Controllers\AdminSekolah\DashboardController as AdminSekolahDashboard;
+use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\AdminSekolah\SchoolProfileController;
+use App\Http\Controllers\SchoolSettingsController;
+use App\Http\Controllers\AdminSekolah\AdmissionInfoController;
+use App\Http\Controllers\AdminSekolah\TinyUploadController;
+
+// Admin (modul pegawai, ujian, surat, perizinan)
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\EmployeeAccountRoleController;
+use App\Http\Controllers\Admin\EmployeeEmploymentController;
+use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\Admin\LetterAdminController;
+use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\LetterDivisionUserController;
+use App\Http\Controllers\Admin\UserPermissionController;
+  use App\Http\Controllers\Admin\LetterReportController;
+  use App\Http\Controllers\Admin\BackupController;
+  use App\Http\Controllers\Admin\PaymentLockSettingsController;
+  use App\Http\Controllers\Admin\PaymentPinController;
+
+// PPDB Portal & Auth
+use App\Http\Controllers\Auth\PPDBRegisterController;
+use App\Http\Controllers\PPDBPortal\StudentPortalController as PPDBStudentPortalController;
+use App\Http\Controllers\PPDBPortal\SchoolLookupController;
+use App\Http\Controllers\PPDBPortal\TestController;
+
+// Portal Siswa internal
+use App\Http\Controllers\StudentPortalController;
+
+// API Ref/Region
+use App\Http\Controllers\Api\RegionController;
+use App\Http\Controllers\Api\RefMajorController;
+use App\Http\Controllers\RegionSearchController;
+
+// Kehadiran/Attendance (area admin tampilan & kebijakan)
+use App\Http\Controllers\Admin\Attendance\AdminAttendanceController;
+use App\Http\Controllers\Admin\Attendance\SchoolCalendarController;
+use App\Http\Controllers\Admin\Attendance\AttendancePolicyController;
+use App\Http\Controllers\Admin\Attendance\DutyRosterController;
+use App\Http\Controllers\Admin\Schedule\LessonScheduleController;
+use App\Http\Controllers\Admin\Attendance\EmployeeAttendanceController as AdminEmployeeAttendanceController;
+use App\Http\Controllers\Admin\Attendance\EmployeeAttendanceSettingController;
+use App\Http\Controllers\Admin\Attendance\EmployeeAttendanceRequestController;
+use App\Http\Controllers\Admin\LessonPlanApprovalController;
+use App\Http\Controllers\Admin\HistoricalAttendanceController;
+use App\Http\Controllers\Portal\StudentLeaveController;
+use App\Http\Controllers\PpdbController;
+use App\Http\Controllers\PicketLeaveController;
+use App\Http\Controllers\AttendanceDashboardController;
+
+
+// Piket (kalender pendidikan & operasional)
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\PiketController;
+use App\Http\Controllers\PicketRosterController;
+use App\Http\Controllers\Picket\ManualAttendanceController;
+
+// Bendahara
+use App\Http\Controllers\Bendahara\DashboardController as BendaharaDashboard;
+use App\Http\Controllers\Bendahara\PpdbController as BendPpdb;
+use App\Http\Controllers\Bendahara\RefundController as Refunds;
+use App\Http\Controllers\HistoricalPaymentController;
+
+// Kepsek/TAS
+use App\Http\Controllers\Tas\DashboardController as TasDashboard;
+
+// Dispensasi/Eligibility & Panitia Ujian
+use App\Http\Controllers\Kepsek\EligibilityController;
+use App\Http\Controllers\ExamCommitteeController;
+
+// Pembebasan (Exemptions)
+use App\Http\Controllers\Exemptions\SpecificExemptionController;
+use App\Http\Controllers\Exemptions\ArrearsExemptionController;
+use App\Http\Controllers\Admin\PipSettingController;
+
+// Guru
+use App\Http\Controllers\Guru\DashboardController as GuruDashboard;
+
+use App\Http\Controllers\Admin\PipNominationController;
+use App\Http\Controllers\StudentPipPortalController;
+use App\Http\Controllers\Admin\PipDisbursementController;
+use App\Http\Controllers\Admin\PipNominationController as AdminPipNominationController;
+use App\Http\Controllers\Admin\PipRequirementSchemaController;
+use App\Http\Controllers\EmployeeAttendanceController;
+use App\Http\Controllers\LessonPlanController;
+use App\Http\Controllers\LessonPlanMaterialController;
+use App\Http\Controllers\Curriculum\LessonPlanController as CurriculumLessonPlanController;
+use App\Http\Controllers\Kepsek\LessonPlanController as KepsekLessonPlanController;
+
+
+use App\Http\Controllers\Admin\SchoolSubjectController;
+use App\Http\Controllers\Admin\ScheduleSetController;
+use App\Http\Controllers\Admin\ClassSubjectController;
+use App\Http\Controllers\Admin\SchoolHolidayController;
+use App\Http\Controllers\Admin\AttendanceReportController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\SubjectGroupController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\TeachingJournalController;
+
+use App\Http\Controllers\Auth\RegistrasiController;
+use App\Http\Controllers\Api\YayasanReportController;
+use App\Http\Controllers\Admin\YayasanApiKeyController;
+/*
+|--------------------------------------------------------------------------
+| RUTE PUBLIK & API (TIDAK PERLU LOGIN)
+|--------------------------------------------------------------------------
+*/
+Route::get('/v/{token}', [PublicValidationController::class, 'validateLetter'])->name('public.letter.validate');
+Route::get('/public/lesson-plans/{material}', [PublicLessonPlanValidationController::class, 'show'])
+    ->name('public.lesson-plans.validate');
+Route::get('/public/school-calendars/{calendar}', [PublicSchoolCalendarValidationController::class, 'show'])
+    ->name('public.school-calendars.validate');
+Route::get('registrasi', [RegistrasiController::class, 'index'])->name('registrasi.index');
+Route::post('registrasi', [RegistrasiController::class, 'store'])->name('registrasi.store');
+Route::get('/p/{receiptNumber}', [PaymentController::class, 'validateReceipt'])->name('public.payments.validate')->where('receiptNumber', '[A-Za-z0-9\-\_\.]+');
+
+Route::get('/', fn () => redirect()->route('login'));
+
+// PPDB pendaftaran (guest)
+Route::middleware('guest')->group(function () {
+    Route::get('/ppdb/register', [PPDBRegisterController::class, 'create'])->name('ppdb.register');
+    Route::post('/ppdb/register', [PPDBRegisterController::class, 'store'])->name('ppdb.register.store');
+});
+
+// API reference untuk frontend
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/ref-majors/search', [RefMajorController::class, 'search'])->name('ref-majors.search');
+    Route::get('/schools/search', [SchoolLookupController::class, 'search'])->name('schools.search');
+
+    Route::prefix('regions')->name('regions.')->group(function () {
+        Route::get('/provinces', [RegionController::class, 'provinces'])->name('provinces');
+        Route::get('/regencies/{provinceId}', [RegionController::class, 'regencies'])->name('regencies');
+        Route::get('/districts/{regencyId}', [RegionController::class, 'districts'])->name('districts');
+        Route::get('/villages/{districtId}', [RegionController::class, 'villages'])->name('villages');
+        Route::get('/combo', [RegionSearchController::class,'mixed'])->name('combo');
+    });
+});
+
+Route::get('/public/exam-card/{assignment}/{token}', [\App\Http\Controllers\PublicExamCardController::class, 'show'])
+    ->name('public.exam-card.show');
+Route::get('/public/exam-room/{exam}/{room}/{session}/{token}', [App\Http\Controllers\PublicExamCardController::class, 'showRoom'])
+    ->name('public.exam-room.show');
+
+/*
+|--------------------------------------------------------------------------
+| RUTE AUTH (LOGIN & VERIFIKASI)
+|--------------------------------------------------------------------------
+*/
+    Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Umum pasca login
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/set-academic-year', [AcademicYearSessionController::class, 'set'])->name('academic-year.set');
+    Route::post('/session/clear-selected-year', function (Illuminate\Http\Request $request) {
+        $request->session()->forget('selected_academic_year_id');
+        $to = $request->input('redirect', route('arrears.index'));
+        return redirect()->to($to)->with('success', 'Tahun ajaran terpilih telah dihapus.');
+    })->name('session.clear_selected_year');
+
+    // Profil
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/kehadiran', [AttendanceDashboardController::class, 'index'])->name('attendance.home');
+    Route::get('/kehadiran/data', [AttendanceDashboardController::class, 'data'])->name('attendance.home.data');
+    Route::get('/gtk/attendance', [EmployeeAttendanceController::class, 'index'])->name('employee.attendance');
+    Route::post('/gtk/attendance', [EmployeeAttendanceController::class, 'store'])->name('employee.attendance.store');
+    Route::post('/gtk/attendance/request', [EmployeeAttendanceController::class, 'storeRequest'])->name('employee.attendance.request.store');
+    Route::get('/gtk/attendance/recap', [EmployeeAttendanceController::class, 'recap'])->name('employee.attendance.recap');
+    Route::prefix('guru/rpp')->middleware('role:guru|kepala_sekolah|kurikulum|waka_kurikulum|admin_sekolah|yayasan')->name('lesson-plans.')->group(function () {
+            // CRUD Utama
+            Route::get('/', [LessonPlanController::class, 'index'])->name('index');
+            Route::get('/create', [LessonPlanController::class, 'create'])->name('create'); // Form Pilih Mapel
+            Route::post('/', [LessonPlanController::class, 'store'])->name('store');       // Proses Generate Jadwal
+            Route::post('/{lessonPlan}/generate-timeline', [LessonPlanController::class, 'generateTimeline'])->name('generate_timeline');
+            Route::post('/{lessonPlan}/generate-ai', [LessonPlanController::class, 'generateContent'])->name('generate_ai');
+            Route::get('/create-ai', [LessonPlanController::class, 'createDraft'])->name('create_ai'); 
+            Route::post('/generate-content', [LessonPlanController::class, 'generateContent'])->name('generate-content');
+            Route::get('/{lessonPlan}', [LessonPlanController::class, 'show'])->name('show'); // Halaman Detail Timeline
+            Route::post('/generate-master', [LessonPlanController::class, 'generateMaster'])->name('generate-master');
+            Route::post('/ai-preference', [LessonPlanController::class, 'updateAiPreference'])->name('ai-preference');
+            Route::post('/check-existing-master', [LessonPlanController::class, 'checkExistingMasterPlan'])->name('check-existing-master');
+            Route::post('/adopt-master/{id}', [LessonPlanController::class, 'adoptMasterPlan'])->name('adopt-master');
+            Route::post('/materials/{material}/duplicate', [LessonPlanController::class, 'duplicateMaterial'])->name('material.duplicate');
+            Route::get('/materials/{material}/similar', [LessonPlanController::class, 'similarMaterials'])->name('material.similar');
+            Route::get('/materials/{material}/preview', [LessonPlanController::class, 'previewMaterialForCopy'])->name('material.preview-copy');
+            // Fitur Tambahan (Edit Manual / AI nanti)
+            Route::get('/{lessonPlan}/edit', [LessonPlanController::class, 'edit'])->name('edit');
+            Route::put('/{lessonPlan}', [LessonPlanController::class, 'update'])->name('update');
+            
+            // Fitur Cetak & Validasi
+            Route::get('/{lessonPlan}/preview', [LessonPlanController::class, 'preview'])->name('preview');
+            Route::get('/{lessonPlan}/pdf', [LessonPlanController::class, 'pdf'])->name('pdf');
+            Route::post('/{lessonPlan}/submit', [LessonPlanController::class, 'submit'])->name('submit');
+            Route::post('/{lessonPlan}/reviews', [LessonPlanController::class, 'storeReview'])->name('reviews.store');
+
+            // Fitur Meeting Harian (Absen & Nilai)
+            Route::get('/meeting/{meeting}', [LessonPlanController::class, 'meeting'])->name('meeting');
+            Route::post('/meeting/{meeting}', [LessonPlanController::class, 'saveMeeting'])->name('meeting.save');
+            Route::put('/materials/{material}/metadata', [LessonPlanMaterialController::class, 'updateMetadata'])->name('material.update-metadata');
+            Route::delete('/{lessonPlan}', [LessonPlanController::class, 'destroy'])->name('destroy');
+
+            Route::get('/{lessonPlan}/editor', function (\App\Models\LessonPlan $lessonPlan) {
+        // Tampilkan view editor (pastikan file resources/views/guru/lesson-plans/editor.blade.php sudah ada)
+        return view('guru.lesson-plans.editor', compact('lessonPlan'));
+    })->name('editor');
+    
+    // Proses Simpan dari Editor (Draft / Validasi)
+    Route::put('/{lessonPlan}/update-content', [LessonPlanController::class, 'updateContent'])->name('update-content');
+
+            Route::post('/materials/{material}/generate', [LessonPlanMaterialController::class, 'generate'])->name('material.generate');
+            Route::post('/materials/{material}/gate-complete', [LessonPlanMaterialController::class, 'markGateCompleted'])->name('material.gate-complete');
+            Route::post('/materials/{material}/gate-progress', [LessonPlanMaterialController::class, 'updateGateProgress'])->name('material.gate-progress');
+            Route::post('/materials/{material}/reviews', [LessonPlanMaterialController::class, 'storeReview'])->name('material.reviews.store');
+            Route::post('/materials/{material}/curriculum-notes', [LessonPlanMaterialController::class, 'updateCurriculumNotes'])->name('material.curriculum-notes');
+            Route::post('/materials/{material}/curriculum-review', [LessonPlanMaterialController::class, 'confirmCurriculumReview'])->name('material.curriculum-review');
+            Route::get('/materials/{material}/download-pdf', [LessonPlanMaterialController::class, 'downloadPdf'])->name('material.download-pdf');
+    
+    // 2. Buka Editor Spesifik Materi
+    Route::get('/materials/{material}/editor', [LessonPlanMaterialController::class, 'editor'])->name('material.editor');
+    
+    // 3. Simpan Update Materi
+    Route::put('/materials/{material}/update', [LessonPlanMaterialController::class, 'update'])->name('material.update');
+    Route::get('/materials/{material}/versions/{version}', [LessonPlanMaterialController::class, 'showVersion'])->name('material.versions.show');
+    Route::post('/materials/{material}/versions/{version}/restore', [LessonPlanMaterialController::class, 'restoreVersion'])->name('material.versions.restore');
+        });
+
+    // Surat Masuk cepat
+    Route::get('/surat-masuk', [IncomingLetterController::class, 'index'])->name('surat.masuk.index');
+    Route::post('/surat/{surat}/upload-scan', [LetterController::class, 'uploadScan'])->name('surat.upload-scan.form');
+
+    // Cetak Label Kursi Ujian (akses umum pasca login)
+    Route::get('/admin/exams/{exam}/seat-labels', [ExamController::class, 'printSeatLabels'])->name('admin.exams.seating.labels');
+    Route::get('/admin/exams/{exam}/seating/labels-all', [ExamController::class, 'downloadAllSeatLabels'])->name('admin.exams.seating.labels_all');
+    Route::get('/admin/exams/{exam}/print-envelope-recap', [ExamController::class, 'printEnvelopeRecap'])
+    ->name('admin.exams.print.envelope_recap');
+    // Surat keluar (user level)
+    Route::get('/surat', [LetterController::class, 'index'])->name('surat.index');
+    // --- TAMBAHKAN 2 BARIS INI ---
+    Route::get('/surat/create', [LetterController::class, 'create'])->name('surat.create');
+    Route::post('/surat', [LetterController::class, 'store'])->name('surat.store');
+    Route::get('/surat/{surat}/edit', [LetterController::class, 'edit'])->name('surat.edit');
+    Route::put('/surat/{surat}', [LetterController::class, 'update'])->name('surat.update');
+    Route::delete('/surat/{surat}', [LetterController::class, 'destroy'])->name('surat.destroy');
+    Route::get('/surat/book', [LetterController::class, 'showBookForm'])->name('surat.book.form');
+    Route::post('/surat/book', [LetterController::class, 'processBooking'])->name('surat.book.process');
+    Route::get('/surat/{letter}/upload-booked', [LetterController::class, 'uploadBookedForm'])->name('surat.upload-booked');
+    Route::post('/surat/{letter}/upload-booked', [LetterController::class, 'uploadBookedStore'])->name('surat.upload-booked.store');
+    Route::get('/surat/{letter}/upload-pdf', [LetterController::class, 'uploadPdfForm'])->name('surat.upload-pdf.form');
+    Route::put('/surat/{letter}/upload-pdf/update-signature-type', [LetterController::class, 'updateUploadedSignatureType'])
+    ->name('surat.upload-pdf.update-signature-type');
+
+    Route::post('/surat/{letter}/upload-pdf', [LetterController::class, 'uploadPdfStore'])->name('surat.upload-pdf.store');
+    Route::get('/surat/{letter}/upload-pdf/preview', [LetterController::class, 'uploadPdfPreview'])
+    ->name('surat.upload-pdf.preview');
+    Route::get('/surat/{letter}/upload-pdf/file', [LetterController::class, 'serveUploadedPdf'])
+    ->name('surat.upload-pdf.file');
+    Route::post('/surat/{letter}/upload-pdf/send', [LetterController::class, 'sendUploadedPdf'])->name('surat.upload-pdf.send');
+    Route::patch('/surat/{surat}/quick-update', [LetterController::class, 'quickUpdate'])->name('surat.quick-update');
+    Route::get('/surat/{letter}/approval', [LetterController::class, 'showApproval'])->name('surat.approval');
+    Route::post('/surat/{letter}/approval', [LetterController::class, 'processApproval'])->name('surat.approval.process');
+    Route::get('/surat/{letter}/preview', [LetterController::class, 'preview'])->name('surat.preview');
+    Route::get('/surat/{letter}/wet-print', [LetterController::class, 'wetPrint'])->name('surat.wet-print');
+    Route::get('/surat/{letter}/download', [LetterController::class, 'download'])->name('surat.download');
+    Route::post('/surat/{letter}/upload-signed', [LetterController::class, 'uploadSigned'])->name('surat.upload-signed');
+    Route::get('/surat/{letter}/export-pdf', [LetterController::class, 'exportPdf'])->name('surat.export-pdf');
+    Route::put('/surat/{letter}/upload-pdf/signature-type',[LetterController::class, 'updateUploadedSignatureType'])->name('surat.upload-pdf.update-signature-type');
+    Route::put('surat/{letter}/upload-pdf/signature-pages', [LetterController::class,'updateUploadedSignaturePages'])->name('surat.upload-pdf.update-signature-pages');
+
+    // Teaching Journal (Guru/Kepsek/Kurikulum/Admin Sekolah)
+    Route::prefix('guru/teaching-journal')->name('teaching-journal.')->middleware('role:guru|kepala_sekolah|kurikulum|staf_kurikulum|admin_sekolah')->group(function () {
+        Route::get('/', [TeachingJournalController::class, 'index'])->name('index');
+        Route::get('/session', [TeachingJournalController::class, 'create'])->name('create');
+        Route::get('/recap', [TeachingJournalController::class, 'recap'])->name('recap');
+        Route::get('/data', [TeachingJournalController::class, 'data'])->name('data');
+        Route::post('/', [TeachingJournalController::class, 'store'])->name('store');
+        Route::post('/{session}/ai-review', [TeachingJournalController::class, 'generateAiReview'])->name('ai-review');
+        Route::post('/{session}/ai-description', [TeachingJournalController::class, 'updateAiDescription'])->name('ai-description');
+        Route::post('/{session}/ai-review-final', [TeachingJournalController::class, 'generateFinalAiReview'])->name('ai-review-final');
+        Route::post('/{session}/ai-description-final', [TeachingJournalController::class, 'updateFinalAiDescription'])->name('ai-description-final');
+    });
+    
+    Route::get('/surat/experiment/single-page', function () {
+        $school = Auth::user()->school;
+        $identityLines = $school->letterIdentityLines ?? collect();
+        $divisions = \App\Models\LetterDivision::where('school_id', $school->id)->get();
+
+        return view('surat.experiment-single-page', compact('school', 'identityLines', 'divisions'));
+    })->name('surat.experiment.single');
+
+    // -------- Admin Surat (divisi, penomoran, surat masuk, arsip) --------
+    Route::prefix('admin/surat')->name('admin.surat.')->group(function(){
+        
+        // [BARU] Halaman Pengaturan Gabungan (Divisi & Penomoran)
+        // Menggantikan Route::get('divisi') dan Route::get('penomoran') yang lama
+        Route::get('pengaturan', [LetterAdminController::class, 'settingsIndex'])->name('settings');
+
+        // Logic Divisi (Hanya Simpan & Hapus, Index-nya sudah digabung di atas)
+        Route::post('divisi', [LetterAdminController::class,'divisionsStore'])->name('divisions.store');
+        Route::delete('divisi/{division}', [LetterAdminController::class,'divisionsDestroy'])->name('divisions.destroy');
+
+        // Logic Anggota Divisi (Tetap)
+        Route::get('divisi/{division}/users', [LetterDivisionUserController::class, 'edit'])->name('divisions.users');
+        Route::put('divisi/{division}/users', [LetterDivisionUserController::class, 'update'])->name('divisions.users.update');
+
+        // Logic Penomoran (Hanya Simpan & Hapus, Index-nya sudah digabung di atas)
+        Route::post('penomoran', [LetterAdminController::class,'sequencesStore'])->name('sequences.store');
+        Route::delete('penomoran/{sequence}', [LetterAdminController::class,'sequencesDestroy'])->name('sequences.destroy');
+
+        // Surat Masuk (Tetap)
+        Route::get('masuk', [LetterAdminController::class,'incomingIndex'])->name('incoming');
+        Route::post('masuk', [LetterAdminController::class,'incomingStore'])->name('incoming.store');
+        Route::get('masuk/{incoming}/edit', [LetterAdminController::class, 'incomingEdit'])->name('incoming.edit');
+        Route::put('masuk/{incoming}', [LetterAdminController::class, 'incomingUpdate'])->name('incoming.update');
+        Route::delete('masuk/{incoming}', [LetterAdminController::class,'incomingDestroy'])->name('incoming.destroy');
+
+        // Arsip & Laporan (Tetap)
+        Route::post('arsip/{letter}', [LetterAdminController::class,'archive'])->name('archive');
+        Route::get('laporan', [LetterReportController::class, 'index'])->name('reports');
+        Route::get('laporan/export', [LetterReportController::class, 'exportCsv'])->name('reports.export');
+    });
+
+    // ---------------------------------------------------------------------
+    // PORTAL SISWA (role: siswa)
+    // ---------------------------------------------------------------------
+    Route::middleware(['auth','role:siswa'])->prefix('portal')->name('portal.')->group(function () {
+        Route::get('/', [StudentPortalController::class, 'home'])->name('home');
+        Route::get('/biodata', [StudentPortalController::class, 'edit'])->name('biodata');
+        Route::put('/biodata', [StudentPortalController::class, 'update'])->name('biodata.update');
+        Route::get('/learning-recap', [StudentPortalController::class, 'learningRecap'])->name('learning-recap');
+        Route::post('/documents/upload', [StudentPortalController::class, 'documentUpload'])->name('document.upload');
+        Route::delete('/documents/delete', [StudentPortalController::class, 'documentDelete'])->name('document.delete');
+
+        Route::prefix('finance')->name('finance.')->group(function() {
+            Route::get('/bills', [StudentPortalController::class, 'bills'])->name('bills');
+            Route::get('/payments', [StudentPortalController::class, 'payments'])->name('payments');
+             Route::get('/payments/receipt/{receipt}', [StudentPortalController::class, 'studentReceipt'])->where('receipt', '[A-Za-z0-9\-\_\.]+')->name('receipt');
+            Route::get('/arrears', [StudentPortalController::class, 'arrears'])->name('arrears');
+        });
+
+       Route::prefix('pip')->name('pip.')->group(function () {
+            // 1) daftar semua PIP milik siswa (semua TA/FY)
+            Route::get('/', [StudentPipPortalController::class, 'list'])->name('list');
+
+            // 2) detail satu PIP
+            Route::get('/{nomination}', [StudentPipPortalController::class, 'show'])->whereNumber('nomination')->name('show');
+
+            // 3) JSON status untuk halaman detail (polling)
+            Route::get('/{nomination}/status.json', [StudentPipPortalController::class, 'statusJson'])->whereNumber('nomination')->name('status.json')->middleware('throttle:10,1');
+
+            // 4) Unduh SIMPEL yg disiapkan sekolah (opsional per-nomination)
+            Route::get('/download-simpel/{nomination}', [StudentPipPortalController::class,'downloadSimpleForm'])->whereNumber('nomination')->name('download_simpel');
+
+            // 5) Upload/Update buku tabungan (tetap tanpa id: ambil dari context di controller)
+            Route::post('/upload-passbook', [StudentPipPortalController::class,'uploadPassbook'])->name('upload_passbook');
+
+            // 6) Toggle requirement oleh siswa (kalau dipakai)
+            Route::post('/requirements/{req}/toggle', [AdminPipNominationController::class, 'toggleRequirementStudent'])->whereNumber('req')->name('requirements.toggle');
+
+            // 7) Konfirmasi aktivasi bank (opsional)
+            Route::post('/activation/confirm', [StudentPipPortalController::class,'confirmActivation'])->name('activation.confirm');
+
+            // 8) Laporan pencairan
+            Route::post('/disbursement', [StudentPipPortalController::class, 'storeDisbursement'])->name('disbursement.store');
+            Route::post('/disbursement/{disbursement}', [StudentPipPortalController::class, 'updateDisbursement'])->whereNumber('disbursement')->name('disbursement.update');
+        });
+
+        Route::get('/attendance', [StudentPortalController::class, 'attendance'])->name('attendance');
+        Route::post('/attendance', [StudentPortalController::class, 'attendanceStore'])->name('attendance.store');
+        Route::post('/attendance/checkin', [StudentPortalController::class, 'attendanceStore'])->name('attendance.checkin');
+        Route::post('/attendance/checkout', [StudentPortalController::class, 'attendanceStore'])->name('attendance.checkout');
+    
+        // Izin/sakit (portal)
+        Route::get('/leave',        [StudentLeaveController::class,'index'])->name('leave.index');
+        Route::get('/leave/create', [StudentLeaveController::class,'create'])->name('leave.create');
+        Route::post('/leave',       [StudentLeaveController::class,'store'])->name('leave.store');
+        Route::post('/attendance/leave', [StudentPortalController::class, 'leaveStore'])->name('attendance.leave.store');
+        Route::post('/attendance/sick',  [StudentPortalController::class, 'sickStore'])->name('attendance.sick.store');
+
+        // Kartu ujian: arahkan ke daftar ujian
+        Route::get('/exam-card', fn () => redirect()->route('portal.exams.index'))->name('exam.card');
+        Route::get('/exam-card/download', [StudentPortalController::class, 'downloadExamCard'])->name('exam.card.download');
+
+        // Daftar & detail ujian
+        Route::get('/exams', [StudentPortalController::class, 'examIndex'])->name('exams.index');
+        Route::get('/exams/{exam}', [StudentPortalController::class, 'examShow'])->name('exams.show');
+    });
+
+    // ---------------------------------------------------------------------
+    // PORTAL CALON SISWA (role: calon_siswa)
+    // ---------------------------------------------------------------------
+    Route::middleware('role:calon_siswa')->prefix('ppdb/portal')->name('ppdb.portal.')->group(function () {
+        Route::get('dashboard', [PPDBStudentPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('formulir-pendaftaran', [PPDBStudentPortalController::class, 'registrationForm'])->name('form');
+        Route::post('formulir-pendaftaran', [PPDBStudentPortalController::class, 'storeRegistrationForm'])->name('form.store');
+        Route::post('formulir/konfirmasi', [PPDBStudentPortalController::class, 'submitRegistration'])->name('form.submit');
+        Route::post('formulir/upload-dokumen', [PPDBStudentPortalController::class, 'uploadDocument'])->name('form.document.upload');
+        Route::post('formulir/hapus-dokumen', [PPDBStudentPortalController::class, 'deleteDocument'])->name('form.document.delete');
+        Route::get('review', [PPDBStudentPortalController::class, 'review'])->name('review');
+        Route::get('pembayaran', [PPDBStudentPortalController::class, 'payments'])->name('payments');
+        Route::get('receipt/{receiptNumber}', [PaymentController::class, 'showReceipt'])->name('receipt');
+        Route::post('cancel', [PPDBStudentPortalController::class, 'cancelRegistration'])->name('cancel');
+
+        Route::prefix('tes-kompetensi')->name('test.')->group(function() {
+            Route::get('/', [TestController::class, 'show'])->name('show');
+            Route::post('/start', [TestController::class, 'start'])->name('start');
+            Route::get('/test', [TestController::class, 'testPage'])->name('page');
+            Route::post('/submit', [TestController::class, 'submit'])->name('submit');
+            Route::get('/hasil', [TestController::class, 'result'])->name('result');
+        });
+    });
+
+
+    // ---------------------------------------------------------------------
+    // AREA STAF SEKOLAH (Admin, Kepsek, Bendahara, TAS, dst.)
+    // ---------------------------------------------------------------------
+    Route::middleware(['sync_roles', 'employee_readonly'])->group(function() {
+
+        // ---------------------- Guru ----------------------
+     Route::prefix('guru')->middleware(['auth', 'role:guru'])->group(function () {
+            Route::get('/dashboard', [GuruDashboard::class, 'index'])->name('guru.dashboard');
+        });
+
+        // ---------------------- Jadwal Pelajaran (admin/kurikulum/staf/kepsek) ----------------------
+        Route::middleware(['auth', 'role:admin_sekolah|kurikulum|staf_kurikulum|kepala_sekolah'])
+            ->prefix('admin')
+            ->name('admin.')
+            ->group(function () {
+                Route::prefix('lesson-schedules')->name('lesson-schedules.')->group(function () {
+                    Route::get('/', [ScheduleSetController::class,'index'])->name('index');
+                    Route::get('/create', [ScheduleSetController::class,'create'])->name('create');
+                    Route::post('/', [ScheduleSetController::class,'store'])->name('store');
+
+                    Route::get('/{scheduleSet}/edit', [ScheduleSetController::class,'edit'])->name('edit');
+                    Route::post('/{scheduleSet}/delete', [ScheduleSetController::class, 'destroy'])->name('delete');
+
+                    // NEW: simpan pengaturan (hari, istirahat/kegiatan, ketersediaan guru)
+                    Route::post('/{scheduleSet}/update-config', [ScheduleSetController::class,'updateConfig'])->name('update-config');
+
+                    // generate & publish (nama route dipakai di view)
+                    Route::post('/{scheduleSet}/generate', [ScheduleSetController::class,'generate'])->name('generate');
+                    Route::post('/{scheduleSet}/publish', [ScheduleSetController::class,'publish'])->name('publish');
+                    Route::post('/{scheduleSet}/review', [ScheduleSetController::class,'review'])->name('review');
+                    Route::post('/{scheduleSet}/approve', [ScheduleSetController::class,'approve'])->name('approve');
+
+                    // drag-drop entries
+                    Route::post('/entries/create', [ScheduleSetController::class,'createEntry'])->name('entries.create');
+                    Route::post('/entries/{entry}/move', [ScheduleSetController::class,'moveEntry'])->name('entries.move');
+                    Route::post('/entries/{entry}/resize', [ScheduleSetController::class,'resizeEntry'])->name('entries.resize');
+                    
+                    // Г-мГ-мГ-м PERBAIKAN: Ubah jadi POST biasa Г-мГ-мГ-м
+                    Route::post('/entries/{entry}/delete', [ScheduleSetController::class,'deleteEntry'])->name('entries.delete');
+                    Route::post('/{scheduleSet}/clear-class/{studentClass}', [ScheduleSetController::class,'clearClassEntries'])->name('entries.clear-class');
+
+                    // blok non-pelajaran (opsional)
+                    Route::post('/{scheduleSet}/blocked', [ScheduleSetController::class,'blockedStore'])->name('blocked.store');
+                    Route::post('/{scheduleSet}/generate-class/{studentClass}', [ScheduleSetController::class, 'generateSingleClass'])->name('generate-class');
+                    Route::post('/{scheduleSet}/generate/teacher/{teacher}', [ScheduleSetController::class, 'generateByTeacher'])->name('generateByTeacher');
+                    Route::get('/{scheduleSet}/download-all-pdf',[ScheduleSetController::class, 'downloadAllClassesPdf'])->name('download-all-pdf');
+                    Route::get('/{scheduleSet}/download-teacher-pdf/{teacher}',[ScheduleSetController::class, 'downloadTeacherPdf'])->name('download-teacher-pdf');
+                    Route::post('/{source}/copy-to/{target}', [ScheduleSetController::class, 'copyTo'])->name('copy-to');
+                    Route::get('/{scheduleSet}/download-rekap-a3', [ScheduleSetController::class, 'downloadRekapA3'])->name('download-rekap-a3');
+                    Route::get('/{scheduleSet}/recap-data', [ScheduleSetController::class, 'getRecapData'])->name('recap-data');
+
+                });
+            });
+
+        // ---------------------- Log Aktivitas ----------------------
+        Route::middleware(['auth', 'role_or_permission:admin_sekolah|kepala_sekolah|kurikulum|staf_kurikulum|guru|tas|bendahara_sekolah|staf_keuangan|wali_kelas|kesiswaan|guru_piket|panitia_ujian|siswa'])
+            ->prefix('admin')
+            ->name('admin.')
+            ->group(function () {
+                Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+            });
+
+        // ---------------------- Admin Sekolah ----------------------
+     Route::middleware(['auth', 'role:admin_sekolah'])->prefix('admin')->name('admin.')->group(function () {
+        Route::post('tiny-upload', [TinyUploadController::class, 'store'])->name('tiny.upload');
+        Route::get('dashboard', [AdminSekolahDashboard::class, 'index'])->name('dashboard');
+
+        Route::prefix('academic-years')
+            ->name('academic-years.')
+            ->group(function () {
+                // resource-style manual
+                Route::get('/', [AcademicYearController::class, 'index'])->name('index');
+                Route::get('create', [AcademicYearController::class, 'create'])->name('create');
+                Route::post('/', [AcademicYearController::class, 'store'])->name('store');
+                Route::get('{academicYear}/edit', [AcademicYearController::class, 'edit'])->name('edit');
+                Route::put('{academicYear}', [AcademicYearController::class, 'update'])->name('update');
+                Route::delete('{academicYear}', [AcademicYearController::class, 'destroy'])->name('destroy');
+                Route::get('{academicYear}/ppdb-window/edit', [AcademicYearController::class, 'editPpdbWindow'])->name('ppdb-window.edit');
+                Route::post('{academicYear}/ppdb-window/update', [AcademicYearController::class, 'updatePpdbWindow'])->name('ppdb-window.update');
+                Route::post('{academicYear}/ppdb-open', [AcademicYearController::class, 'openPpdb'])->name('ppdb-open');
+                Route::post('{academicYear}/ppdb-close', [AcademicYearController::class, 'closePpdb'])->name('ppdb-close');
+            });
+
+
+        Route::get('yayasan-api-key', [YayasanApiKeyController::class, 'show'])->name('yayasan_api_key.show');
+        Route::post('yayasan-api-key/regenerate', [YayasanApiKeyController::class, 'regenerate'])->name('yayasan_api_key.regenerate');
+
+        
+
+             // 1. Halaman Utama "Pengaturan Mata Pelajaran"
+            // --- Pengaturan Struktur Mapel (Template) ---
+        Route::get('school-subjects', [SchoolSubjectController::class, 'index'])->name('school-subjects.index');
+        Route::post('subject-groups', [SchoolSubjectController::class, 'storeGroup'])->name('subject-groups.store');
+        Route::put('subject-groups/{group}', [SchoolSubjectController::class, 'updateGroup'])->name('subject-groups.update');
+        Route::delete('subject-groups/{group}', [SchoolSubjectController::class, 'destroyGroup'])->name('subject-groups.destroy');
+        Route::post('subject-groups/reorder', [SchoolSubjectController::class, 'reorderGroups'])->name('subject-groups.reorder');
+        Route::post('school-subjects', [SchoolSubjectController::class, 'storeSubject'])->name('school-subjects.store');
+        Route::put('school-subjects/{subject}', [SchoolSubjectController::class, 'updateSubject'])->name('school-subjects.update'); // {subject} adalah SchoolSubject
+        Route::delete('school-subjects/{subject}', [SchoolSubjectController::class, 'destroySubject'])->name('school-subjects.destroy'); // {subject} adalah SchoolSubject
+        Route::post('school-subjects/reorder', [SchoolSubjectController::class, 'reorderSubjects'])->name('school-subjects.reorder');
+
+        // --- Pengelolaan Mapel di Kelas ---
+        Route::get('classes/{class}/subjects', [ClassSubjectController::class, 'index'])->name('classes.subjects');
+        Route::post('classes/{class}/subjects', [ClassSubjectController::class, 'store'])->name('class-subjects.store'); // Untuk tambah mapel manual ke kelas
+        Route::put('classes/{class}/subjects/{classSubject}', [ClassSubjectController::class, 'update'])->name('class-subjects.update'); // Untuk update guru/jam
+        Route::post('classes/{class}/subjects/assign-homeroom', [ClassSubjectController::class, 'bulkAssignHomeroomTeacher'])->name('class-subjects.assign-homeroom');
+        Route::delete('/classes/{class}/subjects/{subject}', [ClassSubjectController::class, 'destroy'])->name('admin.class-subjects.destroy');
+        Route::post('class-subjects/reorder', [ClassSubjectController::class, 'reorder'])->name('class-subjects.reorder'); // Untuk reorder via drag drop
+        Route::post('/class-subjects/{classSubject}/add-teacher', [App\Http\Controllers\Admin\ClassSubjectController::class, 'addTeacher'])->name('class-subjects.add-teacher');
+
+        // --- Rute API/AJAX untuk TomSelect ---
+        // Route::get('api/subjects/search', [SubjectController::class, 'search'])->name('api.subjects.search'); // Mungkin tidak dipakai lagi jika tambah manual pakai nama
+        // Route::post('api/subjects/store', [SubjectController::class, 'ajaxStore'])->name('api.subjects.store'); // Untuk create:true (jika Subject bisa dibuat dari ClassSubject)
+        Route::get('api/teachers/search', [ClassSubjectController::class, 'searchTeachers'])->name('api.teachers.search'); // Untuk cari guru
+        // Route::get('api/subjects/search-for-class', [ClassSubjectController::class, 'searchSubjects'])->name('api.subjects.search-for-class'); // Tidak dipakai jika tambah manual pakai nama
+
+            // Profil Sekolah
+            Route::get('profil-sekolah', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');
+            Route::put('profil-sekolah', [SchoolProfileController::class, 'update'])->name('school-profile.update');
+
+
+              Route::prefix('school-settings')->name('school-settings.')->group(function () {
+                  Route::get('/', [SchoolSettingsController::class, 'index'])->name('edit');
+                  Route::put('/', [SchoolSettingsController::class, 'update'])->name('update');
+              });
+              Route::prefix('backups')->name('backups.')->group(function () {
+                  Route::get('/', [BackupController::class, 'index'])->name('index');
+                  Route::post('/', [BackupController::class, 'store'])->name('store');
+                  Route::post('/restore', [BackupController::class, 'restore'])->name('restore');
+                  Route::get('/{file}/download', [BackupController::class, 'download'])->name('download')
+                      ->where('file', '[A-Za-z0-9._-]+');
+                  Route::delete('/{file}', [BackupController::class, 'destroy'])->name('destroy')
+                      ->where('file', '[A-Za-z0-9._-]+');
+              });
+            Route::post('payment-pins/{user}/approve', [PaymentPinController::class, 'approve'])->name('payment-pins.approve');
+            // Kelas
+            Route::resource('classes', ClassController::class)->except(['show']);
+            Route::get('classes/template', [ClassController::class, 'downloadTemplate'])->name('classes.template');
+            Route::get('classes/import', [ClassController::class, 'showImportForm'])->name('classes.import.form');
+            Route::post('classes/import', [ClassController::class, 'import'])->name('classes.import');
+            Route::get('/classes/search-teachers', [ClassController::class, 'searchTeachers'])->name('classes.search_teachers');
+            Route::post('/classes/{class}/assign-teacher', [ClassController::class, 'assignHomeroomTeacher'])->name('classes.assign_teacher');
+            Route::get('/classes/{class}/subjects', [ClassSubjectController::class, 'index'])->name('admin.classes.subjects');
+            // Jurusan & User
+            Route::resource('majors', MajorController::class);
+            Route::resource('users', UserController::class);
+
+            // Akun Pegawai
+            Route::get('employees/{employee}/account', [EmployeeController::class, 'account'])->name('employees.account');
+            Route::post('employees/{employee}/account', [EmployeeController::class, 'storeAccount'])->name('employees.account.store')->middleware('active_year');
+            Route::delete('employees/{employee}/account', [EmployeeController::class, 'destroyAccount'])->name('employees.account.destroy')->middleware('active_year');
+
+            Route::get('employee-accounts', [EmployeeController::class, 'accountsIndex'])->name('employee-accounts.index');
+            Route::post('employee-accounts/generate', [EmployeeController::class, 'bulkGenerate'])->name('employee-accounts.generate')->middleware('active_year');
+            Route::post('employee-accounts/{employee}/reset', [EmployeeController::class, 'resetAccountPassword'])->name('employee-accounts.reset')->middleware('active_year');
+            Route::delete('employee-accounts/{employee}', [EmployeeController::class, 'destroyAccount'])->name('employee-accounts.destroy')->middleware('active_year');
+            Route::get('employee-accounts/payment-lock', [PaymentLockSettingsController::class, 'index'])->name('employee-accounts.payment-lock')->middleware('role:admin_sekolah');
+            Route::put('employee-accounts/payment-lock', [PaymentLockSettingsController::class, 'update'])->name('employee-accounts.payment-lock.update')->middleware('role:admin_sekolah');
+
+            Route::get('employees/{employee}/link', [EmployeeController::class, 'showLinkForm'])->name('employees.link.form');
+            Route::post('employees/{employee}/link', [EmployeeController::class, 'storeLink'])->name('employees.link.store');
+
+            // Roles & Permissions
+            Route::get('roles', [RolePermissionController::class, 'index'])->name('roles.index');
+            Route::get('roles/{role}/edit', [RolePermissionController::class, 'edit'])->name('roles.edit');
+            Route::put('roles/{role}', [RolePermissionController::class, 'update'])->name('roles.update');
+            Route::get('users/{user}/permissions', [UserPermissionController::class, 'edit'])->name('users.permissions');
+            Route::put('users/{user}/permissions', [UserPermissionController::class, 'update'])->name('users.permissions.update');
+
+            Route::get('employee-accounts/roles', [EmployeeAccountRoleController::class, 'index'])->name('employee-accounts.roles.index');
+            Route::post('employee-accounts/roles', [EmployeeAccountRoleController::class, 'store'])->name('employee-accounts.roles.store')->middleware('active_year');
+            Route::patch('employee-accounts/roles/{assignment}', [EmployeeAccountRoleController::class, 'update'])->name('employee-accounts.roles.update')->middleware('active_year');
+            Route::delete('employee-accounts/roles/{assignment}', [EmployeeAccountRoleController::class, 'destroy'])->name('employee-accounts.roles.destroy')->middleware('active_year');
+
+            // Kepegawaian (employment)
+            Route::get('/employees/search', function (\Illuminate\Http\Request $request) {
+                $q = $request->query('q');
+                $schoolId = current_school_id();
+                $like = \DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+                $results = \App\Models\Employee::where('position', ['Guru', 'Kepala Sekolah'])
+                    ->whereHas('activeEmployments', fn($qr) => $qr->where('school_id', $schoolId))
+                    ->where('full_name', $like, "%{$q}%")
+                    ->orderBy('full_name')
+                    ->take(10)
+                    ->get(['id', 'full_name']);
+
+                return response()->json($results);
+            });
+            Route::get('employments/{employee}', [EmployeeEmploymentController::class, 'index'])->name('employees.employments.index');
+            Route::delete('employments/{employment}', [EmployeeEmploymentController::class, 'destroy'])->name('employees.employments.destroy');
+
+            // Ujian
+            Route::get('exams/fee-types', [ExamController::class, 'relevantFeeTypes'])->name('exams.fee-types');
+            Route::resource('exams', ExamController::class);
+            Route::get('exams/{exam}/schedule', [ExamController::class, 'schedule'])->name('exams.schedule');
+            Route::post('exams/{exam}/schedule/import', [ExamController::class, 'importSchedule'])->name('exams.schedule.import');
+            Route::get('exams/{exam}/schedule/export', [ExamController::class, 'exportScheduleTemplate'])->name('exams.schedule.export');
+            Route::delete('exams/{exam}/schedule/destroy-all', [ExamController::class, 'destroyAllSchedules'])->name('exams.schedule.destroyAll');
+            Route::delete('exams/{exam}/schedule/{schedule}', [ExamController::class, 'destroySchedule'])->name('exams.schedule.destroyOne');
+
+            Route::get('exams/{exam}/seating', [ExamController::class, 'seatingArrangement'])->name('exams.seating');
+            Route::post('exams/{exam}/seating/autosave', [ExamController::class, 'autosaveSeating'])->name('exams.seating.autosave');
+            Route::post('exams/{exam}/seating/import', [ExamController::class, 'importSeatingArrangement'])->name('exams.seating.import');
+            Route::get('exams/{exam}/seating/export-template', [ExamController::class, 'exportSeatingTemplate'])->name('exams.seating.export_template');
+            Route::get('exams/{exam}/seating/download', [ExamController::class, 'downloadSeatingChart'])->name('exams.seating.download');
+            Route::get('exams/{exam}/seating/download-all', [ExamController::class, 'downloadAllCards'])->name('exams.seating.download_all');
+
+            Route::get('exams/{exam}/monitoring', [ExamController::class, 'monitoring'])->name('exams.monitoring');
+            Route::get('exams/{exam}/cards/print', [ExamController::class, 'printableAllCards'])->name('exams.cards.print');
+            Route::get('exams/{exam}/print-envelopes', [ExamController::class, 'printEnvelopes'])->name('exams.print.envelopes');
+            Route::get('exams/{exam}/print-reports', [ExamController::class, 'printExamReports'])->name('exams.print.reports');
+            Route::get('exams/{exam}/print-attendances', [ExamController::class, 'printAttendances'])->name('exams.print.attendances');
+            Route::get('exams/{exam}/attendances/room', [ExamController::class, 'printAttendanceGrid'])->name('exams.attendance.grid');
+            Route::get('exams/{exam}/attendances/grid.pdf', [ExamController::class, 'printAttendanceGridPdf'])->name('exams.attendance.grid.pdf');
+             Route::get('/exams/{exam}/students', [ExamCommitteeController::class, 'showStudentsRo'])->name('exams.students.ro');
+             Route::get('/exams/{exam}/check/{student}', [ExamCommitteeController::class, 'checkStudent'])->name('exams.check.ro');
+             Route::get('/exams/{exam}/schedule/filter', [ExamController::class, 'filterSchedule'])->name('exams.schedule.filter');
+             Route::get('/exams/{exam}/agreements', [ExamCommitteeController::class, 'agreements'])->name('exams.agreements.ro');
+             
+
+            // PPDB (internal)
+            Route::prefix('ppdb')->name('ppdb.')->group(function () {
+                Route::get('management', [PpdbController::class, 'index'])->name('management');
+                Route::get('register', [PpdbController::class, 'create'])->name('register');
+                Route::post('register', [PpdbController::class, 'store'])->name('store');
+                Route::post('accept/{enrollment}', [PpdbController::class, 'accept'])->name('accept');
+                Route::post('withdraw/{enrollment}', [PpdbController::class, 'markAsWithdrawn'])->name('withdraw');
+                Route::get('placement', [PpdbController::class, 'showPlacementForm'])->name('placement.form');
+                Route::post('placement', [PpdbController::class, 'processPlacement'])->name('placement.process');
+
+                Route::resource('infos', AdmissionInfoController::class);
+                Route::post('infos/{id}/media', [AdmissionInfoController::class, 'uploadMedia'])->name('infos.media.upload');
+                Route::delete('media/{mediaId}', [AdmissionInfoController::class, 'deleteMedia'])->name('infos.media.delete');
+                Route::post('infos/{id}/duplicate-prev', [AdmissionInfoController::class, 'duplicateFromPrevious'])->name('infos.duplicate.prev');
+            });
+
+            // Historical data setup
+            Route::prefix('historical-data')->name('historical-data.')->group(function () {
+                Route::get('/', [HistoricalDataController::class, 'index'])->name('index');
+                Route::get('/setup', [HistoricalDataController::class, 'showSetupForm'])->name('setup.show');
+                Route::post('/setup/import-majors', [HistoricalDataController::class, 'importMajors'])->name('setup.import-majors');
+                Route::post('/setup/import-classes', [HistoricalDataController::class, 'importClasses'])->name('setup.import-classes');
+                Route::get('/register', [HistoricalDataController::class, 'showRegistrationForm'])->name('register.show');
+                Route::post('/register/process-enrollment', [HistoricalDataController::class, 'processEnrollment'])->name('register.process');
+                Route::post('/register/import-alumni', [HistoricalDataController::class, 'importAlumni'])->name('register.import-alumni');
+                Route::delete('/enrollment/{enrollment}/cancel', [HistoricalDataController::class, 'cancelEnrollment'])->name('enrollment.cancel');
+                Route::put('/enrollment/{enrollment}/update-start-date', [HistoricalDataController::class, 'updateEnrollmentStartDate'])->name('enrollment.update-start-date');
+            });
+            Route::prefix('attendance/historical')->name('attendance.historical.')->group(function () {
+                Route::get('/', [HistoricalAttendanceController::class, 'index'])->name('index');
+                Route::get('/download-template', [HistoricalAttendanceController::class, 'downloadTemplate'])->name('download');
+                Route::post('/import', [HistoricalAttendanceController::class, 'import'])->name('import');
+                Route::get('/classes/{yearId}', [HistoricalAttendanceController::class, 'classesByYear'])->name('classes');
+                Route::get('/students/{yearId}/{classId}', [HistoricalAttendanceController::class, 'studentsByClass'])->name('students');
+            });
+            
+
+
+            // (DIPINDAHKAN) Admin Attendance dashboard/policy → lihat blok "ADMIN > ATTENDANCE" di bawah
+            // (DIPINDAHKAN) Lesson schedules tampilan → dikelompokkan terpisah
+        });
+
+        
+
+        // ---------------------- TAS ----------------------
+          Route::middleware('role:tas')->prefix('tas')->name('tas.')->group(function () {
+            Route::get('dashboard', [TasDashboard::class, 'index'])->name('dashboard');
+            Route::resource('holidays', SchoolHolidayController::class)->except(['show']);
+      });
+
+      // ▼▼ UBAH GRUP DI BAWAH INI ▼▼
+      Route::middleware(['auth', 'role:admin_sekolah|tas|kepala_sekolah|bendahara_sekolah'])->prefix('admin')->name('admin.')->group(function() {
+      // ---------------------- Admin Sekolah & TAS (Data Siswa & Pegawai) ----------------------
+          
+          // ### PERUBAHAN: prefix('admin')->name('admin.') DIHAPUS DARI SINI ###
+          Route::middleware('role:admin_sekolah|tas')->group(function () { 
+
+              // Siswa
+              Route::resource('students', StudentController::class)->except(['show']);
+              Route::get('students/transfer', [StudentController::class,'transferFind'])->name('students.transfer.find');
+              Route::post('students/transfer/adopt', [StudentController::class, 'transferAdopt'])->name('students.transfer.adopt');
+              Route::post('students/transfer/adopt-by-key', [StudentController::class, 'transferAdoptByApiKey'])->name('students.transfer.adopt_by_key');
+              Route::post('students/{student}/mark-as-left', [StudentController::class, 'markAsLeft'])->name('students.mark-as-left');
+              Route::get('students/out/{enrollment}/letter', [StudentController::class, 'printExitLetter'])->name('students.out.letter');
+              Route::get('students/out', [StudentController::class, 'showOutStudents'])->name('students.out.index');
+              Route::post('students/{student}/re-admit', [StudentController::class, 'reAdmit'])->name('students.re-admit');
+              Route::get('students/import', [StudentController::class, 'showImportForm'])->name('students.import.form');
+              Route::post('students/import', [StudentController::class, 'import'])->name('students.import');
+              Route::get('students/template', [StudentController::class, 'downloadTemplate'])->name('students.template');
+              Route::get('students/year-end-process', [StudentController::class, 'showYearEndProcessForm'])->name('students.year-end.form');
+              Route::post('students/year-end-process', [StudentController::class, 'yearEndProcess'])->name('students.year-end.process');
+              Route::put('enrollments/{enrollment}/update-historical', [StudentController::class, 'updateHistoricalEnrollment'])->name('students.enrollments.update_historical');
+              Route::post('students/{student}/periodic', [StudentController::class,'updatePeriodics'])->name('students.periodic.store');
+              Route::delete('students/{student}/periodic/{periodic}', [StudentController::class,'periodicDestroy'])->name('students.periodic.destroy');
+              Route::post('students/{student}/document', [StudentController::class,'documentUpload'])->name('students.document.upload');
+              Route::prefix('students/{student}/document')->name('students.document.')->group(function () {
+                        Route::post('upload', [StudentController::class, 'uploadSingle'])->name('upload');
+                        Route::delete('delete', [StudentController::class, 'deleteSingle'])->name('delete');
+                        Route::post('upload-multi', [StudentController::class, 'uploadMulti'])->name('upload.multi');
+                        Route::delete('delete-multi', [StudentController::class, 'deleteMulti'])->name('delete.multi');
+                    });
+              Route::delete('students/{student}/document', [StudentController::class,'documentDelete'])->name('students.document.delete');
+              Route::post('students/{student}/move-class', [StudentController::class, 'moveClass'])->name('students.move-class');
+              Route::get('students/export/excel', [StudentController::class, 'exportExcel'])->name('students.export.excel');
+
+              // Akun siswa/casis
+              Route::get('student-accounts', [UserController::class, 'studentAccountsIndex'])->name('student-accounts.index');
+              Route::get('prospective-student-accounts', [UserController::class, 'prospectiveStudentAccountsIndex'])->name('prospective-student-accounts.index');
+              Route::post('student-accounts/generate', [UserController::class, 'generateStudentAccounts'])->name('student-accounts.generate');
+              Route::post('student-accounts/{user}/reset-password', [UserController::class, 'resetStudentPassword'])->name('student-accounts.reset-password');
+
+              // Laporan kehadiran admin (tampilan)
+              Route::get('attendance-reports', [AttendanceReportController::class, 'index'])->name('attendance.reports');
+
+              // Pegawai
+              Route::resource('employees', EmployeeController::class)->except(['show']);
+              Route::get('employees/attachsearch', [EmployeeController::class, 'attachsearch'])->name('employees.attachsearch');
+              Route::post('employees/attach', [EmployeeController::class, 'attachEmployment'])->name('employees.attach.store')->middleware('active_year');
+              Route::post('employees/{employee}/exit', [EmployeeController::class, 'exit'])->name('employees.exit')->middleware('active_year');
+              Route::get('employees/exited', [EmployeeController::class, 'exitedIndex'])->name('employees.exited');
+              Route::post('employees/{employee}/reenter', [EmployeeController::class, 'reenter'])->name('employees.reenter')->middleware('active_year');
+              Route::post('employees/{employee}/rehire', [EmployeeController::class, 'reenter'])->name('employees.rehire')->middleware('active_year');
+              Route::post('employees/{employee}/assignments', [EmployeeController::class, 'storeAssignment'])->name('employees.assignments.store')->middleware('active_year');
+              Route::put('employees/{employee}/assignments/{assignment}/end',[EmployeeController::class, 'endAssignment'])->name('employees.assignments.end')->middleware('active_year');
+              Route::delete('employees/{employee}/assignments/{assignment}', [EmployeeController::class, 'destroyAssignment'])->name('employees.assignments.destroy')->middleware('active_year');
+
+              Route::get('employees/import', [EmployeeController::class, 'importForm'])->name('employees.import');
+              Route::post('employees/import', [EmployeeController::class, 'importStore'])->name('employees.import.store')->middleware('active_year');
+              Route::get('employees/template', [EmployeeController::class, 'downloadTemplate'])->name('employees.template');
+          }); // <-- Akhir dari grup 'admin_sekolah|tas'
+      
+          // Rute PIP (ini sudah benar di level ini)
+          Route::post('/pip/set-fiscal-year', function (\Illuminate\Http\Request $r) {
+                  $fy = (int) $r->input('fiscal_year');
+                  if ($fy > 0) {
+                      session(['pip_selected_fiscal_year' => $fy]);
+                  }
+            
+                 $to = $r->input('redirect', url()->previous());
+                  return redirect()->to($to);
+          })->name('pip.setFiscalYear');
+
+          Route::prefix('pip')->name('pip.')->middleware('pip.fy')->group(function () {
+              Route::post('/nominations/bulk-update', [PipNominationController::class, 'bulkUpdate'])->name('nominations.bulk');
+              Route::get('/nominations',              [PipNominationController::class,'index'])->name('nominations.index');
+              Route::get('/nominations/import',       [PipNominationController::class,'importForm'])->name('nominations.import');
+              Route::post('/nominations/import',      [PipNominationController::class,'importStore'])->name('nominations.import.store');
+     
+              Route::get('/pemberian/import', [PipNominationController::class, 'importPemberianForm'])->name('pemberian.import');
+              Route::post('/pemberian/import', [PipNominationController::class, 'importPemberianStore'])->name('pemberian.store');
+              Route::get('/nominations/template', [PipNominationController::class, 'downloadTemplateNominasi'])->name('nominations.template');
+              Route::get('/pemberian/template', [PipNominationController::class, 'downloadTemplatePemberian'])->name('pemberian.template');
+
+              Route::get('/nominations/{nomination}', [PipNominationController::class,'show'])->name('nominations.show');
+              Route::put('/nominations/{nomination}',[PipNominationController::class,'update'])->name('nominations.update');
+
+              Route::post('/nominations/{nomination}/rematch', [PipNominationController::class,'reMatch'])->name('nominations.rematch');
+
+              Route::post('/nominations/{nomination}/simple-form', [PipNominationController::class,'uploadSimpleForm'])->name('nominations.simple_form.upload');
+              Route::delete('/nominations/{nomination}/simple-form', [PipNominationController::class,'deleteSimpleForm'])->name('nominations.simple_form.delete');
+
+              Route::post('/nominations/{nomination}/requirements/save', [PipNominationController::class,'saveRequirements'])->name('nominations.requirements.save');
+              Route::post('/requirements/{req}/admin-check', [PipNominationController::class,'toggleRequirementAdmin'])->name('requirements.admin.toggle');
+
+              Route::post('/nominations/{nomination}/bank/passbook', [PipNominationController::class,'uploadPassbookAdmin'])->name('nominations.bank.passbook.upload');
+                  // opsional admin override
+              Route::post('/nominations/{nomination}/sk', [PipNominationController::class,'uploadSkPemberian'])->name('nominations.sk.upload');
+              Route::post('/settings/upload-simpel', [PipSettingController::class,'uploadSimpel'])->name('settings.upload-simpel');
+              Route::resource('requirement-schemas', PipRequirementSchemaController::class)->except('show');
+              Route::delete('/nominations/{nomination}', [PipNominationController::class,'destroy'])->name('nominations.destroy');
+              Route::post('/disbursements/{disbursement}/reject', [PipNominationController::class, 'rejectDisbursement'])->name('disbursements.reject');
+              Route::get('/disbursements/{disbursement}/download', [PipNominationController::class, 'downloadDisbursementProof'])->name('disbursements.download');
+                  // Halaman pengaturan gabungan (SIMPEL + skema + ketentuan dana PIP)
+              Route::get('/settings', [PipRequirementSchemaController::class, 'index'])->name('settings.index');
+                  // Simpan pengaturan (notes, requirements_schema_json, usage_terms_text, dll.)
+              Route::post('/settings/update', [PipSettingController::class, 'update'])->name('settings.update');
+          });
+      });
+
+        // ---------------------- PIKET (Operasional & Jadwal) ----------------------
+        Route::prefix('piket')->name('piket.')->middleware(['auth'])->group(function () {
+            // Manage roster (admin_sekolah|kurikulum|kesiswaan)
+            Route::middleware('role_or_permission:admin_sekolah|kurikulum|kesiswaan')->group(function () {
+                Route::get('/roster',           [PicketRosterController::class,'index'])->name('roster.index');
+                Route::post('/roster',          [PicketRosterController::class,'store'])->name('roster.store');
+                Route::delete('/roster/{id}',   [PicketRosterController::class,'destroy'])->name('roster.destroy');
+            });
+
+            // Operasional (lihat)
+            Route::middleware('role_or_permission:guru_piket|kesiswaan|admin_sekolah|kepala_sekolah')->group(function () {
+                Route::get('/',                 [PiketController::class,'dashboard'])->name('dashboard');
+                Route::get('/kehadiran',        [PiketController::class,'studentsPage'])->name('students');
+                Route::get('/kehadiran/data',   [PiketController::class,'studentsData'])->name('students.data');
+                Route::get('/geofence',         [PiketController::class,'geofencePage'])->name('geofence');
+                 Route::get('/geofence/data',    [PiketController::class,'geofenceData'])->name('geofence.data');
+                Route::get('/students/download',[PiketController::class,'downloadMonthPdf'])->name('students.downloadPdf');
+                Route::get('/students/download-6m', [PiketController::class,'downloadSixMonthRecapPdf'])->name('students.download6mPdf');
+                Route::get('students/download-search-pdf', [PiketController::class, 'downloadSearchPdf'])->name('students.downloadSearchPdf');
+                Route::get('/today',            [PiketController::class,'todayPage'])->name('today');
+                Route::get('/today/data',       [PiketController::class,'todayData'])->name('today.data');
+                Route::post('/today/bulk', [PiketController::class, 'todayBulkUpdate'])->name('today.bulk');
+                Route::get('/geofence/harian',      [PiketController::class,'geofenceDailyPage'])->name('geofence.daily');
+                Route::get('/geofence/harian/data', [PiketController::class,'geofenceDailyData'])->name('geofence.daily.data');
+                Route::get('/leaves',        [PicketLeaveController::class,'index'])->name('leaves');
+                Route::get('/leaves/data',   [PicketLeaveController::class,'data'])->name('leaves.data');
+                Route::get('/leaves/file/{id}', [PicketLeaveController::class,'file'])->name('leaves.file');
+                Route::post('/leaves/{id}/approve', [PicketLeaveController::class,'approve'])->name('leaves.approve');
+                 Route::post('/leaves/{id}/reject',  [PicketLeaveController::class,'reject'])->name('leaves.reject');
+            });
+
+            // Operasional (tulis)
+            Route::middleware('role_or_permission:guru_piket|kesiswaan|admin_sekolah')->group(function () {
+                Route::post('/today/update',    [PiketController::class,'todayUpdate'])->name('today.update');
+                Route::post('/manual',          [ManualAttendanceController::class,'store'])->name('manual.store');
+            });
+        });
+
+        // ---------------------- Kehadiran: Dashboard petugas ----------------------
+        Route::middleware('role:guru_piket|kesiswaan|admin_sekolah|kepala_sekolah|tas|guru')
+            ->prefix('attendance')->name('attendance.')->group(function(){
+                Route::post('/manual', [ManualAttendanceController::class,'store'])->name('manual.store');
+                Route::get('/dashboard',       [AttendanceDashboardController::class,'index'])->name('dashboard');
+                Route::get('/dashboard/data',  [AttendanceDashboardController::class,'data'])->name('dashboard.data');
+            });
+
+        // ---------------------- Kesiswaan: Catatan Kasus Siswa ----------------------
+        Route::middleware(['auth', 'role:kesiswaan', 'sync_roles', 'employee_readonly'])
+            ->prefix('kesiswaan')->name('kesiswaan.')->group(function () {
+                Route::get('/kasus-siswa', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'index'])
+                    ->name('cases.index');
+                Route::get('/kasus-siswa/{student}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'show'])
+                    ->name('cases.show');
+                Route::post('/kasus-siswa/{student}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'store'])
+                    ->name('cases.store');
+                Route::get('/kasus-siswa/edit/{case}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'edit'])
+                    ->name('cases.edit');
+                Route::put('/kasus-siswa/{case}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'update'])
+                    ->name('cases.update');
+                Route::delete('/kasus-siswa/{case}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'destroy'])
+                    ->name('cases.destroy');
+                Route::get('/kasus-siswa/download-agreement/{caseId}', [\App\Http\Controllers\WaliKelas\StudentCaseController::class, 'downloadAgreement'])
+                    ->name('cases.download.agreement');
+            });
+
+        // ---------------------- Bendahara ----------------------
+        Route::middleware('role:bendahara_sekolah')->prefix('bendahara')->name('bendahara.')->group(function () {
+            Route::get('dashboard', [BendaharaDashboard::class, 'index'])->name('dashboard');
+
+            Route::get('fee-types/create-for-student', [FeeTypeController::class, 'createForStudent'])->name('fee-types.create-for-student');
+            Route::post('fee-types/store-for-student', [FeeTypeController::class, 'storeForStudent'])->name('fee-types.store-for-student');
+            Route::resource('fee-types', FeeTypeController::class);
+
+            // Historical payments
+        Route::prefix('historical-payments')->name('historical-payments.')->group(function () {
+            
+            // Halaman Utama
+            Route::get('/', [HistoricalPaymentController::class, 'index'])->name('index');
+            
+            // Impor / Ekspor Template
+            Route::get('/download-template', [HistoricalPaymentController::class, 'downloadTemplate'])->name('download-template');
+            Route::post('/import', [HistoricalPaymentController::class, 'import'])->name('import');
+            
+            // AJAX untuk data
+            Route::get('/get-classes/{yearId}', [HistoricalPaymentController::class, 'getClassesByYear'])->name('get-classes');
+            Route::get('/get-fee-types/{yearId}', [HistoricalPaymentController::class, 'getFeeTypesByYear'])->name('get-fee-types');
+            
+            // AJAX untuk pencarian siswa (INI YANG 404)
+            Route::get('/get-students-by-grades/{yearId}', [HistoricalPaymentController::class, 'getStudentsByGrades'])->name('get-students-by-grades');
+            Route::get('/search-students/{yearId}', [HistoricalPaymentController::class, 'searchStudents'])->name('search-students');
+
+            // CRUD Jenis Biaya
+            Route::get('/fee-types/create', [HistoricalPaymentController::class, 'createFeeTypeForm'])->name('fee-types.create');
+            Route::post('/fee-types', [HistoricalPaymentController::class, 'storeFeeType'])->name('fee-types.store');
+            Route::get('/fee-types/{feeType}/edit', [HistoricalPaymentController::class, 'editFeeTypeForm'])->name('fee-types.edit');
+            Route::put('/fee-types/{feeType}', [HistoricalPaymentController::class, 'updateFeeType'])->name('fee-types.update');
+            Route::delete('/fee-types/{feeType}', [HistoricalPaymentController::class, 'destroyFeeType'])->name('fee-types.destroy');
+        });
+
+            // PPDB refunds
+            Route::prefix('ppdb')->name('ppdb.')->group(function () {
+                Route::get('/', [BendPpdb::class, 'index'])->name('index');
+                Route::get('/refunds', [Refunds::class, 'index'])->name('refunds.index');
+                Route::get('/refunds/payment-details/{student}', [Refunds::class, 'getPaymentDetails'])->name('refunds.payment-details');
+                Route::post('/refunds/{student}', [Refunds::class, 'process'])->name('refunds.process');
+                Route::get('/refunds/receipt/{id}', [Refunds::class, 'downloadReceipt'])->name('refunds.receipt');
+            });
+        });
+
+        // ---------------------- Pembebasan (Exemptions) ----------------------
+        Route::middleware(['auth','verified'])->prefix('exemptions')->name('exemptions.')->group(function () {
+            Route::get('/', [ArrearsExemptionController::class, 'index'])
+                ->name('index')
+                ->middleware('role:bendahara_sekolah|admin_sekolah');
+
+            Route::resource('specific', SpecificExemptionController::class)->except('show')
+                ->middleware('role:bendahara_sekolah|admin_sekolah');
+            Route::get('specific/search-student', [SpecificExemptionController::class, 'searchStudent'])->name('specific.searchStudent');
+            Route::get('specific/student/{student}/fee-types', [SpecificExemptionController::class, 'getFeeTypesForStudent'])->name('specific.feeTypesForStudent');
+            Route::get('specific/student/{student}/spp-bills', [SpecificExemptionController::class, 'getSppBillsForStudent'])->name('specific.sppBillsForStudent');
+            Route::get('specific/{exemption}/print', [SpecificExemptionController::class, 'printBeritaAcara'])->name('specific.print');
+            Route::get('specific/{exemption}/preview', [SpecificExemptionController::class, 'previewBeritaAcara'])->name('specific.preview');
+
+            Route::get('arrears/search', [ArrearsExemptionController::class, 'search'])->name('arrears.search');
+            Route::post('arrears/{enrollment}/toggle', [ArrearsExemptionController::class, 'toggle'])
+                ->name('arrears.toggle')
+                ->middleware('role:bendahara_sekolah|admin_sekolah');
+        });
+
+
+        // ---------------------- Dispensasi (Kepsek & Admin) ----------------------
+        Route::middleware('role:kepala_sekolah|admin_sekolah')->prefix('principal/eligibility')->name('principal.eligibility.')->group(function () {
+            Route::get('/', [EligibilityController::class, 'index'])->name('index');
+            Route::get('/{exam}/students', [EligibilityController::class, 'showStudents'])->name('students');
+            Route::post('/{exam}/override/{student}', [EligibilityController::class, 'storeOverride'])->name('override.store');
+        });
+
+        // ---------------------- Panitia Ujian ----------------------
+        Route::middleware('role:panitia_ujian|admin_sekolah')->prefix('exam-committee')->name('exam-committee.')->group(function () {
+            Route::get('/', [ExamCommitteeController::class, 'index'])->name('index');
+            Route::get('/{exam}/students', [ExamCommitteeController::class, 'showStudents'])->name('students');
+            Route::get('/{exam}/check/{student}', [ExamCommitteeController::class, 'checkStudent'])->name('check');
+            Route::post('/{exam}/check/{student}', [ExamCommitteeController::class, 'storeCheck'])->name('check.store');
+            Route::get('/{exam}/agreements', [ExamCommitteeController::class, 'agreements'])->name('agreements');
+            Route::post('/{exam}/agreement/{student}', [ExamCommitteeController::class, 'storeAgreement'])->name('agreement.store');
+            Route::post('/{exam}/refer/{student}', [ExamCommitteeController::class, 'referToPrincipal'])->name('refer.store');
+            Route::post('/{exam}/refer/{student}/cancel', [ExamCommitteeController::class, 'cancelReferral'])->name('refer.cancel');
+            Route::get('/{exam}/monitoring', [ExamController::class, 'monitoring'])->name('monitoring');
+        });
+
+        // ---------------------- Pembayaran (staf keu & bendahara) ----------------------
+        Route::middleware('role:staf_keuangan|bendahara_sekolah')->group(function () {
+            Route::get('payments/lock', [PaymentLockController::class, 'show'])->name('payments.lock');
+            Route::post('payments/unlock', [PaymentLockController::class, 'unlock'])->name('payments.unlock');
+            Route::post('payments/pin', [PaymentLockController::class, 'setPin'])->name('payments.pin.set');
+            Route::post('payments/pin-reset', [PaymentLockController::class, 'requestReset'])->name('payments.pin.reset.request');
+
+            Route::middleware('payment.lock')->group(function () {
+                Route::get('payments/search-student', [PaymentController::class, 'searchStudent'])->name('payments.search');
+                Route::get('payments/create/{student}',[PaymentController::class, 'create'])->name('payments.create');
+                Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
+                Route::get('/payments/receipt/{receiptNumber}/preview', [PaymentController::class, 'previewReceipt'])->name('payments.receipt.preview');
+                Route::get('payments/receipt/{receiptNumber}', [PaymentController::class, 'showReceipt'])->name('payments.receipt');
+                Route::get('payments/daily-report/pdf', [PaymentController::class, 'downloadDailyReport'])->name('payments.daily-report.pdf');
+                Route::get('payments/history', [PaymentController::class, 'history'])->name('payments.history');
+                Route::get('/payments/report/historical/{date}', [PaymentController::class, 'downloadHistoricalReport'])->name('payments.historicalReport')->where('date', '\d{4}-\d{2}-\d{2}');
+                Route::get('payments/receipt/{receiptNumber}/chrome', [PaymentReceiptChromeController::class, 'download'])->name('payments.receipt.chrome');
+            });
+        });
+
+        // ---------------------- Kurikulum (read & impor jadwal) ----------------------
+        Route::middleware('role:kurikulum|admin_sekolah')->prefix('curriculum')->name('curriculum.')->group(function () {
+            Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+            Route::get('/exams/{exam}/schedule', [ExamController::class, 'schedule'])->name('exams.schedule');
+            Route::get('/exams/{exam}/schedule/filter', [ExamController::class, 'filterSchedule'])->name('exams.schedule.filter');
+            Route::post('/exams/{exam}/schedule/import', [ExamController::class, 'importSchedule'])->name('exams.schedule.import');
+            Route::get('/exams/{exam}/schedule/export', [ExamController::class, 'exportScheduleTemplate'])->name('exams.schedule.export');
+
+            // read-only siswa & pernyataan
+            Route::get('/exams/{exam}/students', [ExamCommitteeController::class, 'showStudentsRo'])->name('exams.students.ro');
+            Route::get('/exams/{exam}/agreements', [ExamCommitteeController::class, 'agreements'])->name('exams.agreements.ro');
+             Route::get('/exams/{exam}/check/{student}', [ExamCommitteeController::class, 'checkStudent'])->name('exams.check.ro');
+
+            Route::get('/exams/{exam}/monitoring', [ExamController::class, 'monitoring'])->name('exams.monitoring');
+        });
+
+        // ---------------------- KALENDER PENDIDIKAN (admin_sekolah & kurikulum) ----------------------
+        Route::prefix('kalender')->name('calendar.')->middleware(['auth','role_or_permission:admin_sekolah|kurikulum|staf_kurikulum|kepala_sekolah'])->group(function () {
+            Route::get('/',                    [CalendarController::class,'index'])->name('index');
+            Route::get('/month',               [CalendarController::class,'monthData'])->name('monthData');
+            Route::post('/range',              [CalendarController::class,'storeRange'])->name('storeRange');
+            Route::delete('/day/{id}',         [CalendarController::class,'destroyDay'])->name('destroyDay');
+            Route::post('/generate-weekends',  [CalendarController::class,'generateWeekends'])->name('generateWeekends');
+            Route::post('/generate-weekdays',  [CalendarController::class,'generateWeekdays'])->name('generateWeekdays');
+            Route::post('/settings',           [CalendarController::class,'updateSettings'])->name('updateSettings');
+            Route::post('/create-next-year',   [CalendarController::class,'createNextYearCalendar'])->name('createNextYear');
+            Route::post('/copy-from-previous', [CalendarController::class,'copyFromPrevious'])->name('copyFromPrevious');
+            Route::get('/download',            [CalendarController::class,'downloadMonthPdf'])->name('downloadMonthPdf');
+            Route::post('/destroy-selected', [CalendarController::class,'destroySelected'])->name('destroySelected');
+            Route::post('/review',             [CalendarController::class,'review'])->name('review');
+            Route::post('/approve',            [CalendarController::class,'approve'])->name('approve');
+            Route::post('/publish',            [CalendarController::class,'publish'])->name('publish');
+            Route::post('/change-requests/{changeRequest}/approve', [CalendarController::class,'approveChangeRequest'])->name('change-requests.approve');
+            Route::post('/change-requests/{changeRequest}/reject', [CalendarController::class,'rejectChangeRequest'])->name('change-requests.reject');
+        });
+ 
+
+        // ---------------------- ADMIN > ATTENDANCE (tampilan rekap) ----------------------
+        Route::prefix('admin/attendance')->name('admin.attendance.')->middleware(['auth','role_or_permission:admin_sekolah|kurikulum|kepala_sekolah'])->group(function () {
+            Route::get('/', fn() => redirect()->route('admin.attendance.dashboard'))->name('root');
+
+            // Halaman rekap kehadiran (view statis)
+            Route::view('/policy',    'admin.attendance.policy')->name('policy.edit');
+
+            // ====== DUTY ROSTERS (Manajemen Jadwal Piket) ======
+            // Halaman utama (Blade) — memuat daftar & modal via AJAX
+            Route::get('/duty-rosters', [PicketRosterController::class, 'index'])->name('duty-rosters.index');
+
+            // API/AJAX: daftar versi di TA aktif
+            Route::get('/duty-rosters/versions', [PicketRosterController::class, 'versions'])->name('duty-rosters.versions');
+
+            // API/AJAX: buat versi baru (tanpa detail)
+            Route::post('/duty-rosters', [PicketRosterController::class, 'store'])->name('duty-rosters.store');
+
+            // API/AJAX: update start_date versi (hanya jika belum ada detail)
+            Route::put('/duty-rosters/{version}', [PicketRosterController::class, 'update'])->name('duty-rosters.update');
+
+            // API/AJAX: hapus versi (hanya jika belum ada detail; harus versi terbaru)
+            Route::delete('/duty-rosters/{version}', [PicketRosterController::class, 'destroy'])->name('duty-rosters.destroy');
+
+            // API/AJAX: get detail petugas untuk 1 versi (teachers, map hari, maxPerDay)
+            Route::get('/duty-rosters/{version}/details', [PicketRosterController::class, 'details'])->name('duty-rosters.details');
+
+            // API/AJAX: simpan petugas untuk 1 versi (tutup ERA lama, buka ERA baru, sync spatie)
+            Route::post('/duty-rosters/{version}/details', [PicketRosterController::class, 'saveDetails'])->name('duty-rosters.details.save');
+            Route::get('/duty-rosters/teacher-search', [PicketRosterController::class, 'teacherSearch'])->name('duty-rosters.teacher-search');
+            Route::get('/employee-settings', [EmployeeAttendanceSettingController::class, 'index'])->name('employee-settings.index');
+            Route::post('/employee-settings', [EmployeeAttendanceSettingController::class, 'update'])->name('employee-settings.update');
+            Route::post('/employee-settings/bulk', [EmployeeAttendanceSettingController::class, 'applyBulk'])->name('employee-settings.bulk');
+            Route::get('/employee-settings/{employee}', [EmployeeAttendanceSettingController::class, 'show'])->name('employee-settings.show');
+            Route::post('/employee-settings/{employee}', [EmployeeAttendanceSettingController::class, 'updateDays'])->name('employee-settings.days.update');
+            Route::get('/employees', [AdminEmployeeAttendanceController::class, 'index'])->name('employees.index');
+            Route::post('/employees/{employee}/manual', [AdminEmployeeAttendanceController::class, 'storeManual'])->name('employees.manual.store');
+            Route::delete('/employees/{employee}/manual', [AdminEmployeeAttendanceController::class, 'destroyManual'])->name('employees.manual.destroy');
+            Route::get('/requests', [EmployeeAttendanceRequestController::class, 'index'])->name('requests.index');
+            Route::post('/requests/{attendanceRequest}/approve', [EmployeeAttendanceRequestController::class, 'approve'])->name('requests.approve');
+            Route::post('/requests/{attendanceRequest}/reject', [EmployeeAttendanceRequestController::class, 'reject'])->name('requests.reject');
+            Route::get('/recap/gtk', [EmployeeAttendanceRequestController::class, 'recapPage'])->name('requests.recap');
+            Route::get('/recap/gtk/data', [EmployeeAttendanceRequestController::class, 'recapData'])->name('requests.recap.data');
+            // Catatan: JANGAN daftarkan calendar.index di sini (sudah ada di /kalender)
+        });
+
+        Route::middleware('role:kurikulum|kepala_sekolah')->prefix('admin/lesson-plans')->name('lesson-plans.approval.')->group(function () {
+            Route::get('/', [LessonPlanApprovalController::class, 'index'])->name('index');
+            Route::get('/{lessonPlan}/preview', [LessonPlanApprovalController::class, 'preview'])->name('preview');
+            Route::get('/{lessonPlan}/pdf', [LessonPlanApprovalController::class, 'pdf'])->name('pdf');
+            Route::post('/{lessonPlan}/approve', [LessonPlanApprovalController::class, 'approve'])->name('approve');
+            Route::post('/{lessonPlan}/reject', [LessonPlanApprovalController::class, 'reject'])->name('reject');
+        });
+
+        Route::middleware('role:kurikulum|staf_kurikulum|admin_sekolah')->prefix('curriculum/lesson-plans')->name('curriculum.lesson-plans.')->group(function () {
+            Route::get('/', [CurriculumLessonPlanController::class, 'index'])->name('index');
+            Route::get('/{lessonPlan}', [CurriculumLessonPlanController::class, 'show'])->name('show');
+            Route::get('/materials/{material}/review', [LessonPlanMaterialController::class, 'editor'])->name('materials.review');
+        });
+
+        Route::middleware('role:kepala_sekolah')->prefix('kepsek/lesson-plans')->name('kepsek.lesson-plans.')->group(function () {
+            Route::get('/', [KepsekLessonPlanController::class, 'index'])->name('index');
+            Route::get('/{lessonPlan}', [KepsekLessonPlanController::class, 'show'])->name('show');
+            Route::post('/{lessonPlan}/approve', [KepsekLessonPlanController::class, 'approve'])->name('approve');
+            Route::post('/{lessonPlan}/notes', [KepsekLessonPlanController::class, 'storeNote'])->name('notes.store');
+            Route::get('/materials/{material}/review', [LessonPlanMaterialController::class, 'editor'])->name('materials.review');
+            Route::post('/materials/{material}/approve', [LessonPlanMaterialController::class, 'approveByHeadmaster'])->name('materials.approve');
+        });
+
+        // ---------------------- Laporan (gabungan akses) ----------------------
+        Route::middleware('role:yayasan|admin_sekolah|kepala_sekolah|bendahara_sekolah|staf_keuangan')->group(function () {
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+
+            Route::get('arrears', [ArrearsController::class, 'index'])->name('arrears.index');
+            Route::get('arrears/details/{student}', [ArrearsController::class, 'showDetails'])->name('arrears.details');
+            Route::get('arrears/class-details/{class}', [ArrearsController::class, 'showClassDetails'])->name('arrears.class.details');
+            Route::get('arrears/inactive', [ArrearsController::class, 'inactiveIndex'])->name('arrears.inactive');
+
+            Route::get('/laporan/jenis-biaya', [FeeTypeStatsController::class, 'index'])->name('reports.fee-types.index');
+            Route::get('/laporan/jenis-biaya/export', [FeeTypeStatsController::class, 'exportExcel'])->name('reports.fee-types.export');
+
+            Route::get('/laporan/pemasukan', [ReportController::class, 'paymentSummary'])->name('reports.payments.summary');
+            Route::get('/laporan/pemasukan-harian', [ReportController::class, 'dailyIncomeSummary'])->name('reports.daily_income');
+
+            Route::get('/ajax/reports/summary', [ReportController::class, 'ajaxSummary'])->name('ajax.reports.summary');
+            Route::get('/ajax/reports/transactions', [ReportController::class, 'ajaxTransactions'])->name('ajax.reports.transactions');
+
+            Route::get('/reports/recapitulation/vertical', [ReportController::class, 'previewVerticalRecapitulation'])->name('reports.recapitulation.vertical.preview');
+        });
+
+        Route::middleware(['role:bendahara_sekolah|staf_keuangan|admin_sekolah'])->group(function () {
+            Route::get('reports/recapitulation/pdf', [ReportController::class, 'downloadRecapitulationPdf'])->name('reports.recapitulation.pdf');
+            Route::get('arrears/letter/{student}', [ArrearsController::class, 'generateLetter'])->name('arrears.letter');
+            Route::get('arrears/class-letter/{class}', [ArrearsController::class, 'generateClassLetter'])->name('arrears.class.letter');
+            Route::get('/reports/recapitulation/vertical/pdf', [ReportController::class, 'downloadVerticalRecapitulationPdf'])->name('reports.recapitulation.vertical.pdf');
+        });
+    });
+    /*
+|--------------------------------------------------------------------------
+| PANEL WALI KELAS (role: wali_kelas)
+|--------------------------------------------------------------------------
+
+    Route::middleware(['auth', 'role:wali_kelas', 'sync_roles', 'employee_readonly'])
+        ->prefix('walikelas')
+        ->name('walikelas.')
+        ->group(function () {
+            
+            // Dashboard bisa diarahkan ke data siswa
+            Route::get('/', function() {
+                return redirect()->route('walikelas.students.index');
+            })->name('dashboard');
+
+            // 1. Manajemen Siswa (Read-Only)
+            Route::prefix('siswa')->name('students.')->group(function() {
+                // Menampilkan daftar siswa di kelasnya
+                Route::get('/', [WaliKelas\StudentController::class, 'index'])->name('index');
+                // Menampilkan detail satu siswa
+                Route::get('/{student}', [WaliKelas\StudentController::class, 'show'])->name('show');
+            });
+            
+            // 2. Monitoring Keuangan (Read-Only)
+            //Route::prefix('keuangan')->name('reports.')->group(function() {
+              //  Route::get('/laporan', [WaliKelas\ReportController::class, 'index'])->name('index');
+                //Route::get('/pemasukan', [WaliKelas\ReportController::class, 'paymentSummary'])->name('payments.summary');
+                //Route::get('/tunggakan', [WaliKelas\ReportController::class, 'arrears'])->name('arrears.index');
+                //Route::get('/jenis-biaya', [WaliKelas\ReportController::class, 'feeTypeStats'])->name('fee-types.index');
+            //});
+            
+            // 3. Program Indonesia Pintar (PIP) (Read-Only)
+            //Route::get('/pip', [WaliKelas\PipController::class, 'index'])->name('pip.index');
+            
+            // 4. Kehadiran (Read-Only)
+            //Route::prefix('kehadiran')->name('attendance.')->group(function() {
+              //  Route::get('/rekap', [WaliKelas\AttendanceController::class, 'report'])->name('report');
+               // Route::get('/izin-sakit', [WaliKelas\LeaveController::class, 'index'])->name('leaves.index');
+               // Route::get('/geofencing', [WaliKelas\GeofenceController::class, 'index'])->name('geofence.index');
+           // });
+    }); */
+    //require __DIR__ . '/walikelas.php';
+
+
+});
+Route::get('/debug-gemini-models', function () {
+    $school = \App\Models\School::first();
+    
+    if (!$school || empty($school->ai_api_key)) {
+        return response()->json(['error' => 'No API Key found in DB'], 400);
     }
-    \define('PHP_BOLT_KEY', $env);
-}
-return bolt_decrypt(__FILE__, PHP_BOLT_KEY);
-##!!!##trYhHxHM9RgYIRkVGg0gEQj/IRwcGx4gCPINDw0QER8I/hshIBHntiEfEcz1GBghGRUaDSARCPQgIBwI/hEdIREfIOe2ttvbzNnZ2czwDRIgDR7M7xsaIB4bGBgRHszZ2dm2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCPANHxQOGw0eEO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj8HhsSFRgR7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0PDRARGRUPBRENHv8RHx8VGxrvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I/yAhEBEaIO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjvGA0fH+8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj5DRYbHu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwgBHxEe7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCP8PFBsbGO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjyEREAJRwR7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCPwNJRkRGiDvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I/hEcGx4g7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0eHhENHh/vGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I/A0lGREaIP4RDxEVHCDvFB4bGRHvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I9BUfIBseFQ8NGPANIA3vGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8IBQ0lDR8NGgjwDR8UDhsNHhDvGxogHhsYGBEezA0fzAUNJQ0fDRrwDR8UDhsNHhDntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwgFDSUNHw0aCP4RHBseIO8bGiAeGxgYER7MDR/MBQ0lDR8NGv4RHBseIOe2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCAUNJQ0fDRoI7Q8NEBEZFQ8FEQ0e7xsaIB4bGBgRHswNH8wFDSUNHw0a7Q8NEBEZFQ8FEQ0e7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUa/xEXGxgNFAjwDR8UDhsNHhDvGxogHhsYGBEezA0fzO0QGRUa/xEXGxgNFPANHxQOGw0eEOe2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUa/xEXGxgNFAj/DxQbGxj8HhsSFRgR7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUa/xEXGxgNFAjtEBkVHx8VGxr1GhIb7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEZHBgbJRER7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEZHBgbJRER7Q8PGyEaIP4bGBHvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8RkcGBslERHxGRwYGyUZERog7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO4RGhANFA0eDQjwDR8UDhsNHhDvGxogHhsYGBEezA0fzO4RGhANFA0eDfANHxQOGw0eEOe2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO4RGhANFA0eDQj8HBAO7xsaIB4bGBgRHswNH8zuERoQ/BwQDue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO4RGhANFA0eDQj+ERIhGhDvGxogHhsYGBEezA0fzP4REiEaEB/ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj3ERwfERcI8A0fFA4bDR4Q7xsaIB4bGBgRHswNH8z3ERwfERfwDR8UDhsNHhDntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwgADR8I8A0fFA4bDR4Q7xsaIB4bGBgRHswNH8wADR/wDR8UDhsNHhDntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtISAUCPz88O7+ERMVHyARHu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj8/PDu/BseIA0YCP8gIRARGiD8Gx4gDRjvGxogHhsYGBEezA0fzPz88O7/ICEQERog/BseIA0Y7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCPz88O78Gx4gDRgI/w8UGxsY+BsbFyEc7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCPz88O78Gx4gDRgIABEfIO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj/ICEQERog/BseIA0Y7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCPz/AP/8DRoRGO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwjtHBUI/hETFRsa7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0cFQj+ERL5DRYbHu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj+ERMVGxr/EQ0eDxTvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8IBQ0lDR8NGgjtDw0QERkVDwURDR7vGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRr/ERcbGA0UCAAVGiUBHBgbDRDvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I8hERACUcEf8gDSAf7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe57YBHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQRGRwgFRsaHwj/HBEPFRIVD/EkERkcIBUbGu8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj4ESAgER7vGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI+BEgIBEe7RAZFRrvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI/hsYEfwRHhkVHx8VGxrvGxogHhsYGBEe57YhHxHM7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI+BEgIBEe8BUiFR8VGxoBHxEe7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCAEfER78ER4ZFR8fFRsa7xsaIB4bGBgRHue2IR8RzO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPgRICARHv4RHBseIO8bGiAeGxgYER7ntiEfEcztHBwI9CAgHAjvGxogHhsYGBEeHwj1Gg8bGRUaE/gRICARHu8bGiAeGxgYER7ntrbb1rYo2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dm2KMz+AQDxzPwB7vj198zSzO389czUAPXw7ffM/PH++AHM+Pvz9frVtijZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bbW27a2/hshIBHm5hMRINTT29PYzBIazNTVzOnqzB4REBUeEQ8g1NXZ6h4bISAR1NMYGxMVGtPV1ee2ttvbzP4hIBHMIRogIRfMHBEaEA0SIA0eDRrM/Pzw7swbGBEUzCANGSG2/hshIBHm5hkVEBAYESMNHhHU0xMhER8g09XZ6hMeGyEc1BIhGg8gFRsazNTVzCe2zMzMzP4bISAR5uYTESDU09scHBAO2x4RExUfIBEe09jMB/z88O7+ERMVHyARHu8bGiAeGxgYER7m5g8YDR8f2MzTDx4RDSAR0wnV2eoaDRkR1NMcHBAO2h4RExUfIBEe09XntszMzMz+GyEgEebmHBsfINTT2xwcEA7bHhETFR8gER7T2MwH/Pzw7v4RExUfIBEe7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEdMJ1dnqGg0ZEdTTHBwQDtoeERMVHyARHtofIBseEdPV57Yp1ee2ttvbzP4hIBHM7fz1zCEaICEXzBcRHBEeGCENGswSHhsaIBEaEMzU7fbtBNvyESAPFNW2/hshIBHm5hweERIVJNTTDRwV09XZ6hoNGRHU0w0cFdrT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzM/hshIBHm5hMRINTT2x4REtkZDRYbHh/bHxENHg8U09jMB/4REvkNFhse7xsaIB4bGBgRHubmDxgNHx/YzNMfEQ0eDxTTCdXZ6hoNGRHU0x4REtkZDRYbHh/aHxENHg8U09XntszMzMz+GyEgEebmExEg1NPbHw8UGxsYH9sfEQ0eDxTT2MwH/w8UGxsY+BsbFyEc7xsaIB4bGBgRHubmDxgNHx/YzNMfEQ0eDxTTCdXZ6hoNGRHU0x8PFBsbGB/aHxENHg8U09XntszMzMy2zMzMzP4bISAR5uYcHhESFSTU0x4RExUbGh/T1dnqGg0ZEdTTHhETFRsaH9rT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzP4bISAR5uYTESDU09scHhsiFRoPER/T2MwH/hETFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMcHhsiFRoPER/TCdXZ6hoNGRHU0xweGyIVGg8RH9PV57bMzMzMzMzMzP4bISAR5uYTESDU09seERMRGg8VER/bJxweGyIVGg8R9RAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHhETERoPFREf0wnV2eoaDRkR1NMeERMRGg8VER/T1ee2zMzMzMzMzMz+GyEgEebmExEg1NPbEBUfIB4VDyAf2yceERMRGg8l9RAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTEBUfIB4VDyAf0wnV2eoaDRkR1NMQFR8gHhUPIB/T1ee2zMzMzMzMzMz+GyEgEebmExEg1NPbIhUYGA0TER/bJxAVHyAeFQ8g9RAp09jMB/4RExUbGu8bGiAeGxgYER7m5g8YDR8f2MzTIhUYGA0TER/TCdXZ6hoNGRHU0yIVGBgNExEf09XntszMzMzMzMzM/hshIBHm5hMRINTT2w8bGQ4b09jMB/4RExUbGv8RDR4PFO8bGiAeGxgYER7m5g8YDR8f2NMZFSQRENMJ1dnqGg0ZEdTTDxsZDhvT1ee2zMzMzCnV57Yp1ee2ttvWtijZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bYozP4BAPHM7f7x7cz7APH6APX37f/1zNT/8fkB7cz88frz8wH67cwF7frzzP8B8O30zPj78/X61bYo2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dm21tu2/hshIBHm5hkVEBAYESMNHhHUB9MNISAU09jM0yIRHhUSFREQ0wnV2eoTHhshHNQSIRoPIBUbGszU1cwntrbMzMzM/hshIBHm5hMRINTT2x8hHg0g2RkNHyEX09jMB/UaDxsZFRoT+BEgIBEe7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTHyEeDSDaGQ0fIRfaFRoQESTT1ee2zMzMzP4bISAR5uYcGx8g1NPbHyEeDSDbJx8hHg0gKdshHBgbDRDZHw8NGtPYzAf4ESAgER7vGxogHhsYGBEe5uYPGA0fH9jM0yEcGBsNEP8PDRrTCdXZ6hoNGRHU0x8hHg0g2iEcGBsNENkfDw0a2hIbHhnT1ee2zMzMzNvbzNnZ2cz+ISARzAEZIRnM1BANHA0gzBAVDRcfER/MHxEZIQ3MHhsYEcwfESARGA0UzBgbExUa1czZ2dm2zMzMzP4bISAR5uYTESDU09sQDR8UDhsNHhDT2MwH8A0fFA4bDR4Q7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTEA0fFA4bDR4Q09XntszMzMz+GyEgEebmHBsfINTT2x8RINkNDw0QERkVD9klEQ0e09jMB+0PDRARGRUPBRENHv8RHx8VGxrvGxogHhsYGBEe5uYPGA0fH9jM0x8RINMJ1dnqGg0ZEdTTDQ8NEBEZFQ/ZJRENHtofESDT1ee2zMzMzP4bISAR5uYTESDU09scHhsSFRgR09jMB/weGxIVGBHvGxogHhsYGBEe5uYPGA0fH9jM0xEQFSDTCdXZ6hoNGRHU0xweGxIVGBHaERAVINPV57bMzMzM/hshIBHm5hwNIA8U1NPbHB4bEhUYEdPYzAf8HhsSFRgR7xsaIB4bGBgRHubmDxgNHx/YzNMhHBANIBHTCdXZ6hoNGRHU0xweGxIVGBHaIRwQDSAR09XntszMzMz+GyEgEebmEBEYESAR1NPbHB4bEhUYEdPYzAf8HhsSFRgR7xsaIB4bGBgRHubmDxgNHx/YzNMQER8gHhsl0wnV2eoaDRkR1NMcHhsSFRgR2hARHyAeGyXT1ee2zMzMzP4bISAR5uYTESDU09sNEBkVGtsRJA0ZH9snESQNGSnbHxENINkYDQ4RGB/T2MwH8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTHB4VGiD/EQ0g+A0OERgf0wnV2eoaDRkR1NMNEBkVGtoRJA0ZH9ofEQ0gFRoT2hgNDhEYH9PV57bMzMzM/hshIBHm5hMRINTT2w0QGRUa2xEkDRkf2ycRJA0ZKdsfEQ0gFRoT2xgNDhEYH9kNGBjT2LbMzMzMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMQGyMaGBsNEO0YGP8RDSD4DQ4RGB/TCdXZ6hoNGRHU0w0QGRUa2hEkDRkf2h8RDSAVGhPaGA0OERgfCw0YGNPV57a2zMzMzP4bISAR5uYTESDU09sfIR4NINPYzAf4ESAgER7vGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMfIR4NINoVGhARJNPV57bMzMzM29v+GyEgEebmExEg1NPbHyEeDSDbDx4RDSAR09jMB/gRICARHu8bGiAeGxgYER7m5g8YDR8f2MzTDx4RDSAR0wnV2eoaDRkR1NMfIR4NINoPHhENIBHT1ee2zMzMzNvb/hshIBHm5hwbHyDU09sfIR4NINPYzAf4ESAgER7vGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R0wnV2eoaDRkR1NMfIR4NINofIBseEdPV57bMzMzM/hshIBHm5hMRINTT2x8hHg0g2ycfIR4NICnbERAVINPYzAf4ESAgER7vGxogHhsYGBEe5uYPGA0fH9jM0xEQFSDTCdXZ6hoNGRHU0x8hHg0g2hEQFSDT1ee2zMzMzP4bISAR5uYcISDU09sfIR4NINsnHyEeDSAp09jMB/gRICARHu8bGiAeGxgYER7m5g8YDR8f2MzTIRwQDSAR0wnV2eoaDRkR1NMfIR4NINohHBANIBHT1ee2zMzMzP4bISAR5uYQERgRIBHU09sfIR4NINsnHyEeDSAp09jMB/gRICARHu8bGiAeGxgYER7m5g8YDR8f2MzTEBEfIB4bJdMJ1dnqGg0ZEdTTHyEeDSDaEBEfIB4bJdPV57bMzMzM/hshIBHm5hMRINTT2x8hHg0g2w4bGxfT2MwH+BEgIBEe7xsaIB4bGBgRHubmDxgNHx/YzNMfFBsj7hsbF/IbHhnTCdXZ6hoNGRHU0x8hHg0g2g4bGxfaEhseGdPV57bMzMzM/hshIBHm5hwbHyDU09sfIR4NINsOGxsX09jMB/gRICARHu8bGiAeGxgYER7m5g8YDR8f2MzTHB4bDxEfH+4bGxcVGhPTCdXZ6hoNGRHU0x8hHg0g2g4bGxfaHB4bDxEfH9PV57bMzMzM29vM7RAZFRrmzPAVIhUfFczSzPwRGhsZGx4NGszSzP8hHg0gzPkNHyEXzNLM7R4fFRy2zMzMzP4bISAR5uYcHhESFSTU0w0QGRUa2x8hHg0g09XZ6hoNGRHU0w0QGRUa2h8hHg0g2tPV2eoTHhshHNQSIRoPIBUbGtTVJ7bMzMzMzMzMzP4bISAR5uYTESDU0xAVIhUfFdPYzAf4ESAgER7tEBkVGu8bGiAeGxgYER7m5g8YDR8f2NMQFSIVHxUbGh/1GhARJNMJ1dnqGg0ZEdTTEBUiFR8VGxof09XntszMzMzMzMzM/hshIBHm5hwbHyDU0xAVIhUfFdPYzAf4ESAgER7tEBkVGu8bGiAeGxgYER7m5g8YDR8f2NMQFSIVHxUbGh//IBseEdMJ1dnqGg0ZEdTTEBUiFR8VGxof2h8gGx4R09XntszMzMzMzMzM/hshIBHm5hARGBEgEdTTEBUiFR8V2ycQFSIVHxUbGinT2MwH+BEgIBEe7RAZFRrvGxogHhsYGBEe5uYPGA0fH9jTEBUiFR8VGxof8BEfIB4bJdMJ1dnqGg0ZEdTTEBUiFR8VGxof2hARHyAeGyXT1ee2tszMzMzMzMzM/hshIBHm5hMRINTTEBUiFR8V2ycQFSIVHxUbGinbIR8RHh/T2MwH+BEgIBEe8BUiFR8VGxoBHxEe7xsaIB4bGBgRHubmDxgNHx/YzNMREBUg0wnV2eoaDRkR1NMQFSIVHxUbGh/aIR8RHh/T1ee2zMzMzMzMzMz+GyEgEebmHCEg1NMQFSIVHxXbJxAVIhUfFRsaKdshHxEeH9PYzAf4ESAgER7wFSIVHxUbGgEfER7vGxogHhsYGBEe5uYPGA0fH9jM0yEcEA0gEdMJ1dnqGg0ZEdTTEBUiFR8VGxof2iEfER4f2iEcEA0gEdPV57a2zMzMzMzMzMz+GyEgEebmExEg1NMcERobGRseDRrT2MwH+BEgIBEe7RAZFRrvGxogHhsYGBEe5uYPGA0fH9jTHxEdIREaDxEf9RoQESTTCdXZ6hoNGRHU0x8RHSERGg8RH9PV57bMzMzMzMzMzP4bISAR5uYcGx8g1NMcERobGRseDRrT2MwH+BEgIBEe7RAZFRrvGxogHhsYGBEe5uYPGA0fH9jTHxEdIREaDxEf/yAbHhHTCdXZ6hoNGRHU0x8RHSERGg8RH9ofIBseEdPV57bMzMzMzMzMzP4bISAR5uYQERgRIBHU0xwRGhsZGx4NGtsnHxEdIREaDxEp09jMB/gRICARHu0QGRUa7xsaIB4bGBgRHubmDxgNHx/Y0x8RHSERGg8RH/ARHyAeGyXTCdXZ6hoNGRHU0x8RHSERGg8RH9oQER8gHhsl09XntrbMzMzMzMzMzP4bISAR5uYTESDU0xkNHyEX09jMB/gRICARHu0QGRUa7xsaIB4bGBgRHubmDxgNHx/Y0xUaDxsZFRoT9RoQESTTCdXZ6hoNGRHU0xUaDxsZFRoT09XntszMzMzMzMzM/hshIBHm5hwbHyDU0xkNHyEX09jMB/gRICARHu0QGRUa7xsaIB4bGBgRHubmDxgNHx/Y0xUaDxsZFRoT/yAbHhHTCdXZ6hoNGRHU0xUaDxsZFRoT2h8gGx4R09XntszMzMzMzMzM/hshIBHm5hARGBEgEdTTGQ0fIRfbJxUaDxsZFRoTKdPYzAf4ESAgER7tEBkVGu8bGiAeGxgYER7m5g8YDR8f2NMVGg8bGRUaE/ARHyAeGyXTCdXZ6hoNGRHU0xUaDxsZFRoT2hARHyAeGyXT1ee2tszMzMzMzMzM/hshIBHm5hwbHyDU0w0eHxUc2ycYESAgER4p09jMB/gRICARHu0QGRUa7xsaIB4bGBgRHubmDxgNHx/Y0w0eDxQVIhHTCdXZ6hoNGRHU0w0eDxQVIhHT1ee2tszMzMzMzMzM/hshIBHm5hMRINTTGA0cGx4NGtPYzAf4ESAgER7+ERwbHiDvGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMeERwbHiAf09XntszMzMzMzMzM/hshIBHm5hMRINTTGA0cGx4NGtsRJBwbHiDT2MwH+BEgIBEe/hEcGx4g7xsaIB4bGBgRHubmDxgNHx/YzNMRJBwbHiDvHyLTCdXZ6hoNGRHU0x4RHBseIB/aESQcGx4g09XntszMzMwp1ee2zMzMzNvb2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bbMzMzM29vM/Pv+AO34zP/1/wPtzNT+GxgR5swfFR8jDdW2zMzMzNvb2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bbMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmHxUfIw3T1dnqHB4REhUk1NMcGx4gDRjT1dnqGg0ZEdTTHBseIA0Y2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzM/hshIBHm5hMRINTT29PYzAf/ICEQERog/BseIA0Y7xsaIB4bGBgRHubmDxgNHx/YzNMUGxkR0wnV2eoaDRkR1NMUGxkR09XntszMzMzMzMzM/hshIBHm5hMRINTT2w4VGxANIA3T2MwH/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTERAVINMJ1dnqGg0ZEdTTDhUbEA0gDdPV57bMzMzMzMzMzP4bISAR5uYcISDU09sOFRsQDSAN09jMB/8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0yEcEA0gEdMJ1dnqGg0ZEdTTDhUbEA0gDdohHBANIBHT1ee2zMzMzMzMzMz+GyEgEebmHBsfINTT2xAbDyEZERogH9shHBgbDRDT2MwH/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTEBsPIRkRGiABHBgbDRDTCdXZ6hoNGRHU0xAbDyEZERog2iEcGBsNENPV57bMzMzMzMzMzP4bISAR5uYQERgRIBHU09sQGw8hGREaIB/bEBEYESAR09jMB/8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0xAbDyEZERog8BEYESAR0wnV2eoaDRkR1NMQGw8hGREaINoQERgRIBHT1ee2zMzMzMzMzMzb28zZ2dnM/gEA8cz38QHt+vPt+swF7frzzO7t/gHM2dnZtszMzMzMzMzM/hshIBHm5hweERIVJNTTEhUaDRoPEdPV2eoaDRkR1NMSFRoNGg8R2tPV2eoTHhshHNQSIRoPIBUbGtTVzCe2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2w4VGBgf09jMB/8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0w4VGBgf0wnV2eoaDRkR1NMOFRgYH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbHA0lGREaIB/T2MwH/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTHA0lGREaIB/TCdXZ6hoNGRHU0xwNJRkRGiAf09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sNHh4RDR4f09jMB/8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0w0eHhENHh/TCdXZ6hoNGRHU0w0eHhENHh/T1ee2zMzMzMzMzMwp1ee2zMzMzMzMzMz+GyEgEebmExEg1NPbDSAgERoQDRoPEdPYzAf/ICEQERog/BseIA0Y7xsaIB4bGBgRHubmDxgNHx/YzNMNICARGhANGg8R0wnV2eoaDRkR1NMNICARGhANGg8R09XntszMzMzMzMzM/hshIBHm5hwbHyDU09sNICARGhANGg8R09jMB/8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0w0gIBEaEA0aDxH/IBseEdMJ1dnqGg0ZEdTTDSAgERoQDRoPEdofIBseEdPV57bMzMzMzMzMzP4bISAR5uYTESDU09sRJA0Z2Q8NHhDT2MwH/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTESQNGe8NHhDTCdXZ6hoNGRHU0xEkDRnaDw0eENPV57bMzMzMzMzMzP4bISAR5uYTESDU09sRJA0Z2Q8NHhDbEBsjGhgbDRDT2MwH/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTEBsjGhgbDRDxJA0Z7w0eENMJ1dnqGg0ZEdTTESQNGdoPDR4Q2hAbIxoYGw0Q09XntszMzMzMzMzM/hshIBHm5hMRINTT2xEkDRkf09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj/ICEQERog/BseIA0Y7xsaIB4bGBgRHubmDxgNHx/YzNMRJA0Z9RoQESTTCdXZ6hoNGRHU0xEkDRkf2hUaEBEk09XntszMzMzMzMzM/hshIBHm5hMRINTT2xEkDRkf2ycRJA0ZKdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTESQNGf8UGyPTCdXZ6hoNGRHU0xEkDRkf2h8UGyPT1ee2zMzMzMzMzMzb28wbHB8VGxoNGObMGBETDQ8lzA0YFQ0fzA0TDR7M2xwbHiANGNsRJA0Z2Q8NHhDMGREaEw0eDRTMFxHMEA0SIA0etszMzMzMzMzM/hshIBHm5hMRINTT2xEkDRnZDw0eENPYzBIhGg8gFRsazNTVzCceESAhHhrMHhEQFR4RDyDU1dnqHhshIBHU0xwbHiANGNoRJA0ZH9oVGhARJNPV5ynV2eoaDRkR1NMRJA0Z2g8NHhDT1ee2zMzMzCnV57a2zMzMzNvb2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bbMzMzM29vM/Pv+AO34zO/t+Pv6zP/1/wPtzNT+GxgR5swPDRgbGgsfFR8jDdW2zMzMzNvb2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2bbMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmDw0YGxoLHxUfIw3T1dnqHB4REhUk1NMcHBAO2xwbHiANGNPV2eoaDRkR1NMcHBAO2hwbHiANGNrT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzP4bISAR5uYTESDU0xANHxQOGw0eENPYzAf8/PDu/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTEA0fFA4bDR4Q0wnV2eoaDRkR1NMQDR8UDhsNHhDT1ee2zMzMzMzMzMz+GyEgEebmExEg1NMSGx4ZIRgVHtkcERoQDRIgDR4NGtPYzAf8/PDu/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTHhETFR8gHg0gFRsa8hseGdMJ1dnqGg0ZEdTTEhseGdPV57bMzMzMzMzMzP4bISAR5uYcGx8g1NMSGx4ZIRgVHtkcERoQDRIgDR4NGtPYzAf8/PDu/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTHyAbHhH+ERMVHyAeDSAVGxryGx4Z0wnV2eoaDRkR1NMSGx4Z2h8gGx4R09XntszMzMzMzMzM/hshIBHm5hwbHyDU0xIbHhkhGBUe2xcbGhIVHhkNHxXT2MwH/Pzw7v8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0x8hDhkVIP4RExUfIB4NIBUbGtMJ1dnqGg0ZEdTTEhseGdofIQ4ZFSDT1ee2zMzMzMzMzMz+GyEgEebmHBsfINTTEhseGSEYFR7bIRwYGw0Q2RAbFyEZERrT2MwH/Pzw7v8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0yEcGBsNEPAbDyEZERog0wnV2eoaDRkR1NMSGx4Z2hAbDyEZERog2iEcGBsNENPV57bMzMzMzMzMzP4bISAR5uYcGx8g1NMSGx4ZIRgVHtsUDRwhH9kQGxchGREa09jMB/z88O7/ICEQERog/BseIA0Y7xsaIB4bGBgRHubmDxgNHx/YzNMQERgRIBHwGw8hGREaINMJ1dnqGg0ZEdTTEhseGdoQGw8hGREaINoQERgRIBHT1ee2zMzMzMzMzMz+GyEgEebmExEg1NMeESIVESPT2MwH/Pzw7v8gIRARGiD8Gx4gDRjvGxogHhsYGBEe5uYPGA0fH9jM0x4RIhURI9MJ1dnqGg0ZEdTTHhEiFREj09XntszMzMzMzMzM/hshIBHm5hMRINTTHBEZDg0lDR4NGtPYzAf8/PDu/yAhEBEaIPwbHiANGO8bGiAeGxgYER7m5g8YDR8f2MzTHA0lGREaIB/TCdXZ6hoNGRHU0xwNJRkRGiAf09XntszMzMzMzMzM/hshIBHm5hMRINTTHhEPERUcINsnHhEPERUcIPohGQ4RHinT2MwH/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTHxQbI/4RDxEVHCDTCdXZ6hoNGRHU0x4RDxEVHCDT1ee2zMzMzMzMzMz+GyEgEebmHBsfINTTDw0aDxEY09jMB/z88O7/ICEQERog/BseIA0Y7xsaIB4bGBgRHubmDxgNHx/YzNMPDRoPERj+ERMVHyAeDSAVGxrTCdXZ6hoNGRHU0w8NGg8RGNPV57a2zMzMzMzMzMz+GyEgEebmHB4REhUk1NMgER/ZFxsZHBEgERofFdPV2eoaDRkR1NMgER8g2tPV2eoTHhshHNQSIRoPIBUbGtTVzCe2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT29PYzAcAER8g7xsaIB4bGBgRHubmDxgNHx/YzNMfFBsj0wnV2eoaDRkR1NMfFBsj09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbHyANHiDT2MwHABEfIO8bGiAeGxgYER7m5g8YDR8f2MzTHyANHiDTCdXZ6hoNGRHU0x8gDR4g09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sgER8g09jMBwARHyDvGxogHhsYGBEe5uYPGA0fH9jM0yARHyD8DRMR0wnV2eoaDRkR1NMcDRMR09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbHyEOGRUg09jMBwARHyDvGxogHhsYGBEe5uYPGA0fH9jM0x8hDhkVINMJ1dnqGg0ZEdTTHyEOGRUg09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sUDR8VGNPYzAcAER8g7xsaIB4bGBgRHubmDxgNHx/YzNMeER8hGCDTCdXZ6hoNGRHU0x4RHyEYINPV57bMzMzMzMzMzCnV57bMzMzMKdXntrbMzMzM29vZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZtszMzMzb28z87frx+MwF7QXt/+36zNT+GxgR5swlDSUNHw0a1bbMzMzM29vZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZtszMzMz+GyEgEebmGRUQEBgRIw0eEdTTHhsYEeYlDSUNHw0a09XZ6hweERIVJNTTJQ0lDR8NGtPV2eoaDRkR1NMlDSUNHw0a2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzM/hshIBHm5hMRINTTEA0fFA4bDR4Q09jMBwUNJQ0fDRrwDR8UDhsNHhDm5g8YDR8f2MzTFRoQESTTCdXZ6hoNGRHU0xANHxQOGw0eENPV57bMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTHw8UGxsYH9PYzP8PFBsbGO8bGiAeGxgYER7m5g8YDR8f1dnqHA0eDRkRIBEeH9QH0x8PFBsbGB/TzOnqzNMfDxQbGxjTCdXntszMzMzMzMzM/hshIBHm5h4RHxshHg8R1NMhHxEeH9PYzAEfER7vGxogHhsYGBEe5uYPGA0fH9XZ6hEkDxEcINQH0x8UGyPTCdXntszMzMzMzMzM/hshIBHm5hwbHyDU0yEfER4f2ychHxEeKdseER8RINkfER8fFRsa09jMBwEfER7vGxogHhsYGBEe5uYPGA0fH9jM0x4RHxEg/xEfHxUbGtMJ1dnqGg0ZEdTTIR8RHh/aHhEfESDZHxEfHxUbGtPV57bMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTDQ8NEBEZFQ/ZJRENHh/T2MwFDSUNHw0a7Q8NEBEZFQ8FEQ0e7xsaIB4bGBgRHubmDxgNHx/V57bMzMzMzMzMzP4bISAR5uYcGx8g1NMNDw0QERkVD9klEQ0eH9snDQ8NEBEZFQ8FEQ0eKdsfESDZDQ8gFSIR09jMBwUNJQ0fDRrtDw0QERkVDwURDR7vGxogHhsYGBEe5uYPGA0fH9jM0x8RIO0PIBUiEdMJ1dnqGg0ZEdTTDQ8NEBEZFQ/ZJRENHh/aHxEg2Q0PIBUiEdPV57bMzMzMzMzMzP4bISAR5uYcGx8g1NMNDw0QERkVD9klEQ0eH9snDQ8NEBEZFQ8FEQ0eKdscHBAO2RscERrT2MwHBQ0lDR8NGu0PDRARGRUPBRENHu8bGiAeGxgYER7m5g8YDR8f2MzTGxwRGvwcEA7TCdXZ6hoNGRHU0w0PDRARGRUP2SURDR4f2hwcEA7ZGxwRGtPV57bMzMzMzMzMzP4bISAR5uYcGx8g1NMNDw0QERkVD9klEQ0eH9snDQ8NEBEZFQ8FEQ0eKdscHBAO2Q8YGx8R09jMBwUNJQ0fDRrtDw0QERkVDwURDR7vGxogHhsYGBEe5uYPGA0fH9jM0w8YGx8R/BwQDtMJ1dnqGg0ZEdTTDQ8NEBEZFQ/ZJRENHh/aHBwQDtkPGBsfEdPV57bMzMzMzMzMzP4bISAR5uYTESDU0w0PDRARGRUP2SURDR4f2ycNDw0QERkVDwURDR4p2xwcEA7ZIxUaEBsj2xEQFSDT2MwHBQ0lDR8NGu0PDRARGRUPBRENHu8bGiAeGxgYER7m5g8YDR8f2MzTERAVIPwcEA4DFRoQGyPTCdXZ6hoNGRHU0w0PDRARGRUP2SURDR4f2hwcEA7ZIxUaEBsj2hEQFSDT1ee2zMzMzMzMzMz+GyEgEebmHBsfINTTDQ8NEBEZFQ/ZJRENHh/bJw0PDRARGRUPBRENHinbHBwQDtkjFRoQGyPbIRwQDSAR09jMBwUNJQ0fDRrtDw0QERkVDwURDR7vGxogHhsYGBEe5uYPGA0fH9jM0yEcEA0gEfwcEA4DFRoQGyPTCdXZ6hoNGRHU0w0PDRARGRUP2SURDR4f2hwcEA7ZIxUaEBsj2iEcEA0gEdPV57bMzMzMzMzMzP4bISAR5uYTESDU0x4RHBseIB/bDxsaHxsYFRANIBEQ2RIVGg0aDxUNGNPYzAcFDSUNHw0a/hEcGx4g5uYPGA0fH9jM0w8bGh8bGBUQDSAREPIVGg0aDxUNGNMJ1dnqGg0ZEdTTHhEcGx4gH9oPGxofGxgVEA0gERDT1ee2zMzMzMzMzMz+GyEgEebmExEg1NMeERwbHiAf2w8bGh8bGBUQDSARENkSFRoNGg8VDRjbEBsjGhgbDRDT2MwHBQ0lDR8NGv4RHBseIObmDxgNHx/YzNMQGyMaGBsNEO8bGh8bGBUQDSAREPIVGg0aDxUNGNMJ1dnqGg0ZEdTTHhEcGx4gH9oPGxofGxgVEA0gERDaEBsjGhgbDRDT1ee2zMzMzMzMzMz+GyEgEebmExEg1NMSERHZICUcER/T2MwH8hERACUcEe8bGiAeGxgYER7m5g8YDR8f2MzTFRoQESQFDSUNHw0a0wnV2eoaDRkR1NMSERHZICUcER/aFRoQESTT1ee2zMzMzMzMzMz+GyEgEebmHBsfINTT2w0PDRARGRUP2SURDR4f2ycNDw0QERkVDwURDR4p2x8RINkNDyAVIhHZDRYNJNPYzAftDw0QERkVDwURDR7vGxogHhsYGBEe5uYPGA0fH9jM0x8RIO0PIBUiEe0WDSTTCdXZ6hoNGRHU0yUNJQ0fDRraDQ8NEBEZFQ/ZJRENHh/aHxEg7Q8gFSIR7RYNJNPV57bMzMzMKdXntrbMzMzM29vZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZtszMzMzb28zt/vHtzP8A7fLM//H3+/jt9MzU7RAZFRrYzPcRHB8RF9jM7hEaEA0UDR4N2MwQGBja1bbMzMzM29vM+RUQEBgRIw0eEczTHyUaDwseGxgRH9PMEBUgER4NHBcNGswQFcwfFRoVzCEaICEXzB8RGSENzB8gDRLatszMzMzb29nZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dm2zMzMzP4bISAR5uYZFRAQGBEjDR4R1AfTHyUaDwseGxgRH9PYzNMRGRwYGyUREQseEQ0QGxoYJdMJ1dnqEx4bIRzUEiEaDyAVGxrU1cwntszMzMzMzMzM29vM2dnZzPwNGhEYzO0QGRUazP8RFxsYDRTM2dnZtszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmDRAZFRoLHxEXGxgNFNPV2eocHhESFSTU0w0QGRUa09XZ6hoNGRHU0w0QGRUa2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMgFRol2SEcGBsNENPYzAcAFRolARwYGw0Q7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEdMJ1dnqGg0ZEdTTIBUaJdohHBgbDRDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTEA0fFA4bDR4Q09jMB+0QGRUa/xEXGxgNFPANHxQOGw0eEObmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTEA0fFA4bDR4Q09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xweGxIVGNkfERcbGA0U09jMB/8PFBsbGPweGxIVGBHvGxogHhsYGBEe5uYPGA0fH9jM0xEQFSDTCdXZ6hoNGRHU0x8PFBsbGNkcHhsSFRgR2hEQFSDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwhINTTHB4bEhUY2R8RFxsYDRTT2MwH/w8UGxsY/B4bEhUYEe8bGiAeGxgYER7m5g8YDR8f2MzTIRwQDSAR0wnV2eoaDRkR1NMfDxQbGxjZHB4bEhUYEdohHBANIBHT1ee2tszMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTDxgNHx8RH9PYzO8YDR8f7xsaIB4bGBgRHubmDxgNHx/V2eoRJA8RHCDUB9MfFBsj0wnV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMPGA0fHxEf2yARGRwYDSAR09jMB+8YDR8f7xsaIB4bGBgRHubmDxgNHx/YzNMQGyMaGBsNEAARGRwYDSAR0wnV2eoaDRkR1NMPGA0fHxEf2iARGRwYDSAR09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0w8YDR8fER/bFRkcGx4g09jMB+8YDR8f7xsaIB4bGBgRHubmDxgNHx/YzNMfFBsj9RkcGx4g8hseGdMJ1dnqGg0ZEdTTDxgNHx8RH9oVGRwbHiDaEhseGdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTDxgNHx8RH9sVGRwbHiDT2MwH7xgNHx/vGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseINMJ1dnqGg0ZEdTTDxgNHx8RH9oVGRwbHiDT1ee2zMzMzMzMzMzMzMzMtszMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTGQ0WGx4f09jM+Q0WGx7vGxogHhsYGBEe5uYPGA0fH9XntszMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTIR8RHh/T2MwBHxEe7xsaIB4bGBgRHubmDxgNHx/V57a2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTERkcGBslEREf2ycRGRwYGyURESnbDQ8PGyEaINPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTDQ8PGyEaINMJ1dnqGg0ZEdTTERkcGBslEREf2g0PDxshGiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEZHBgbJRERH9snERkcGBslEREp2w0PDxshGiDT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R7Q8PGyEaINMJ1dnqGg0ZEdTTERkcGBslEREf2g0PDxshGiDaHyAbHhHT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hARGBEgEdTTERkcGBslEREf2ycRGRwYGyURESnbDQ8PGyEaINPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTEBEfIB4bJe0PDxshGiDTCdXZ6hoNGRHU0xEZHBgbJRERH9oNDw8bIRog2hARHyAeGyXT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMy2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTERkcGBslERHZDQ8PGyEaIB/T2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0w0PDxshGiAf9RoQESTTCdXZ6hoNGRHU0xEZHBgbJRER2Q0PDxshGiAf2hUaEBEk09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMRGRwYGyUREdkNDw8bIRogH9sTERoRHg0gEdPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTDiEYF/MRGhEeDSAR0wnV2eoaDRkR1NMRGRwYGyUREdkNDw8bIRogH9oTERoRHg0gEdPV2eoZFRAQGBEjDR4R1NMNDyAVIhELJRENHtPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTERkcGBslERHZDQ8PGyEaIB/bJxEZHBgbJRERKdseER8RINPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTHhEfESDtDw8bIRog/A0fHyMbHhDTCdXZ6hoNGRHU0xEZHBgbJRER2Q0PDxshGiAf2h4RHxEg09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYQERgRIBHU0xEZHBgbJRER2Q0PDxshGiAf2ycRGRwYGyURESnT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0xARHyAeGyXtDw8bIRog0wnV2eoaDRkR1NMRGRwYGyUREdkNDw8bIRogH9oQER8gHhsl09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzLbMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMRGRwYGyURER/bJxEZHBgbJRERKdsYFRoX09jMB/EZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/YzNMfFBsj+BUaF/IbHhnTCdXZ6hoNGRHU0xEZHBgbJRERH9oYFRoX2hIbHhnT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEZHBgbJRERH9snERkcGBslEREp2xgVGhfT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R+BUaF9MJ1dnqGg0ZEdTTERkcGBslEREf2hgVGhfaHyAbHhHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHhsYER/T2MwH/hsYEfwRHhkVHx8VGxrvGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMeGxgRH9oVGhARJNPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMeGxgRH9snHhsYESnbERAVINPYzAf+GxgR/BEeGRUfHxUbGu8bGiAeGxgYER7m5g8YDR8f2MzTERAVINMJ1dnqGg0ZEdTTHhsYER/aERAVINPV57bMzMzMzMzMzMzMzMz+GyEgEebmHCEg1NMeGxgRH9snHhsYESnT2MwH/hsYEfwRHhkVHx8VGxrvGxogHhsYGBEe5uYPGA0fH9jM0yEcEA0gEdMJ1dnqGg0ZEdTTHhsYER/aIRwQDSAR09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0yEfER4f2ychHxEeKdscER4ZFR8fFRsaH9PYzAcBHxEe/BEeGRUfHxUbGu8bGiAeGxgYER7m5g8YDR8f2MzTERAVINMJ1dnqGg0ZEdTTIR8RHh/aHBEeGRUfHxUbGh/T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwhINTTIR8RHh/bJyEfER4p2xwRHhkVHx8VGxof09jMBwEfER78ER4ZFR8fFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMhHBANIBHTCdXZ6hoNGRHU0yEfER4f2hwRHhkVHx8VGxof2iEcEA0gEdPV57a2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTERkcGBslERHZDQ8PGyEaIB/bHhsYER/T2MwH8RkcGBslERHtDw8bIRog/hsYEe8bGiAeGxgYER7m5g8YDR8f2MzTFRoQESTTCdXZ6hoNGRHU0xEZHBgbJRER2Q0PDxshGiAf2h4bGBEf2hUaEBEk09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMRGRwYGyUREdkNDw8bIRogH9seGxgRH9PYzAfxGRwYGyUREe0PDxshGiD+GxgR7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEdMJ1dnqGg0ZEdTTERkcGBslERHZDQ8PGyEaIB/aHhsYER/aHyAbHhHT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwNIA8U1NMRGRwYGyUREdkNDw8bIRogH9seGxgRH9snDR8fFRMaGREaICnT2MwH8RkcGBslERHtDw8bIRog/hsYEe8bGiAeGxgYER7m5g8YDR8f2MzTIRwQDSAR0wnV2eoaDRkR1NMRGRwYGyUREdkNDw8bIRogH9oeGxgRH9ohHBANIBHT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hARGBEgEdTTERkcGBslERHZDQ8PGyEaIB/bHhsYER/bJw0fHxUTGhkRGiAp09jMB/EZHBgbJRER7Q8PGyEaIP4bGBHvGxogHhsYGBEe5uYPGA0fH9jM0xARHyAeGyXTCdXZ6hoNGRHU0xEZHBgbJRER2Q0PDxshGiAf2h4bGBEf2hARHyAeGyXT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTERkcGBslGREaIB/bJxEZHBgbJRERKdPYzAfxGRwYGyUREfEZHBgbJRkRGiDvGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMRGRwYGyURER/aERkcGBslGREaIB/aFRoQESTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hARGBEgEdTTERkcGBslGREaIB/bJxEZHBgbJRkRGiAp09jMB/EZHBgbJRER8RkcGBslGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTEBEfIB4bJdMJ1dnqGg0ZEdTTERkcGBslEREf2hEZHBgbJRkRGiAf2hARHyAeGyXT1ee2tszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2xIREdkgJRwRH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTHhEYESINGiDyEREAJRwRH9MJ1dnqGg0ZEdTTESQNGR/aEhER2SAlHBEf09XntszMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTESQNGR/T2MwI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTESQNGR/bJxEkDRkp2x8PFBEQIRgR09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMfDxQRECEYEdMJ1dnqGg0ZEdTTESQNGR/aHw8UERAhGBHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEkDRkf2ycRJA0ZKdsfDxQRECEYEdsVGRwbHiDT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseIP8PFBEQIRgR0wnV2eoaDRkR1NMRJA0ZH9ofDxQRECEYEdoVGRwbHiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTESQNGR/bJxEkDRkp2x8PFBEQIRgR2xEkHBseINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTESQcGx4g/w8UERAhGBEAERkcGA0gEdMJ1dnqGg0ZEdTTESQNGR/aHw8UERAhGBHaESQcGx4g09XntszMzMzMzMzMzMzMzP4bISAR5uYQERgRIBHU09sRJA0ZH9snESQNGSnbHw8UERAhGBHbEBEfIB4bJdkNGBjT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xARHyAeGyXtGBj/DxQRECEYER/TCdXZ6hoNGRHU0xEkDRkf2h8PFBEQIRgR2hARHyAeGyXtGBjT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hARGBEgEdTT2xEkDRkf2ycRJA0ZKdsfDxQRECEYEdsnHw8UERAhGBEp09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMQER8gHhsl/w8UERAhGBHTCdXZ6hoNGRHU0xEkDRkf2h8PFBEQIRgR2hARHyAeGyX7GhHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTESQNGR/bJxEkDRkp2x8RDSAVGhPT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0x8RDSAVGhPtHh4NGhMRGREaINMJ1dnqGg0ZEdTTESQNGR/aHxENIBUaE9PV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTESQNGR/bJxEkDRkp2x8RDSAVGhPbDSEgGx8NIhHT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0w0hIBsfDSIR/xENIBUaE9MJ1dnqGg0ZEdTTESQNGR/aHxENIBUaE9oNISAbHw0iEdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTESQNGR/bJxEkDRkp2x8RDSAVGhPbFRkcGx4g09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMVGRwbHiD/EQ0gFRoT7R4eDRoTERkRGiDTCdXZ6hoNGRHU0xEkDRkf2h8RDSAVGhPaFRkcGx4g09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2ycRJA0ZKdsfDxQRECEYEdsSFRggER7T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xIVGCARHv8PFBEQIRgR0wnV2eoaDRkR1NMRJA0ZH9ofDxQRECEYEdoSFRggER7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTESQNGR/bJxEkDRkp2x8RDSAVGhPbESQcGx4g2SARGRwYDSAR09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMRJBwbHiD/EQ0gFRoTABEZHBgNIBHTCdXZ6hoNGRHU0xEkDRkf2h8RDSAVGhPaESQcGx4gCyARGRwYDSAR09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2ycRJA0ZKdsfEQ0gFRoT2xAbIxoYGw0Q09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMQGyMaGBsNEP8RDSAVGhPvFA0eINMJ1dnqGg0ZEdTTESQNGR/aHxENIBUaE9oQGyMaGBsNENPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMRJA0ZH9snESQNGSnbHxENIBUaE9sQGyMaGBsNENkNGBjT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xAbIxoYGw0Q7RgY7w0eEB/TCdXZ6hoNGRHU0xEkDRkf2h8RDSAVGhPaEBsjGhgbDRALDRgY09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2ycRJA0ZKdsZGxoVIBseFRoT09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMZGxoVIBseFRoT0wnV2eoaDRkR1NMRJA0ZH9oZGxoVIBseFRoT09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2ycRJA0ZKdsPDR4QH9scHhUaINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTHB4VGiANDhgR7RgY7w0eEB/TCdXZ6hoNGRHU0xEkDRkf2g8NHhAf2hweFRog09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sRJA0ZH9snESQNGSnbHB4VGiDZERoiERgbHBEf09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMcHhUaIPEaIhEYGxwRH9MJ1dnqGg0ZEdTTESQNGR/aHB4VGiDaERoiERgbHBEf09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sRJA0ZH9snESQNGSnbHB4VGiDZHhEcGx4gH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTHB4VGiDxJA0Z/hEcGx4gH9MJ1dnqGg0ZEdTTESQNGR/aHB4VGiDaHhEcGx4gH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbESQNGR/bJxEkDRkp2xweFRog2Q0gIBEaEA0aDxEf09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMcHhUaIO0gIBEaEA0aDxEf0wnV2eoaDRkR1NMRJA0ZH9ocHhUaINoNICARGhANGg8RH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMRJA0ZH9snESQNGSnbHyAhEBEaIB/T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPEkDRnvGxkZFSAgERHvGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP/ICEQERogH9MJ1dnqGg0ZEdTTESQNGR/aHyAhEBEaIB/aHhvT1efM29vMHhENENkbGhgltszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEkDRkf2ycRJA0ZKdsNICARGhANGg8RH9seGxsZ09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMcHhUaIO0gIBEaEA0aDxHzHhUQ0wnV2eoaDRkR1NMRJA0ZH9oNICARGhANGg8R2hMeFRDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTESQNGR/bJxEkDRkp2w0gIBEaEA0aDxEf2xMeFRDaHBAS09gHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xweFRog7SAgERoQDRoPEfMeFRD8EBLTCdXZ6hoNGRHU0xEkDRkf2g0gIBEaEA0aDxHaEx4VENocEBLT1ee2tszMzMzMzMzMzMzMzP4bISAR5uYcHhESFSTU0xwcEA7T1dnqGg0ZEdTTHBwQDtrT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTTGQ0aDRMRGREaINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I/BwQDu8bGiAeGxgYER7m5g8YDR8f2MzTFRoQESTTCdXZ6hoNGRHU0xkNGg0TERkRGiDT1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYTESDU0x4RExUfIBEe09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj8HBAO7xsaIB4bGBgRHubmDxgNHx/YzNMPHhENIBHTCdXZ6hoNGRHU0x4RExUfIBEe09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTHhETFR8gER7T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPwcEA7vGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R0wnV2eoaDRkR1NMfIBseEdPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0w0PDxEcINsnERoeGxgYGREaICnT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPwcEA7vGxogHhsYGBEe5uYPGA0fH9jM0w0PDxEcINMJ1dnqGg0ZEdTTDQ8PERwg09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTIxUgFBAeDSPbJxEaHhsYGBkRGiAp09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj8HBAO7xsaIB4bGBgRHubmDxgNHx/YzNMZDR4X7R8DFSAUEB4NIxrTCdXZ6hoNGRHU0yMVIBQQHg0j09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMcGA0PERkRGiDT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPwcEA7vGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP8GA0PERkRGiDyGx4Z0wnV2eoaDRkR1NMcGA0PERkRGiDaEhseGdPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xwYDQ8RGREaINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I/BwQDu8bGiAeGxgYER7m5g8YDR8f2MzTHB4bDxEfH/wYDQ8RGREaINMJ1dnqGg0ZEdTTHBgNDxEZERog2hweGw8RHx/T1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTFRoSGx/T2MztEBkVHx8VGxr1GhIb7xsaIB4bGBgRHubmDxgNHx/V57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xUaEhsf2ycVECnbGREQFQ3T2MwH7RAZFR8fFRsa9RoSG+8bGiAeGxgYER7m5g8YDR8f2MzTIRwYGw0Q+REQFQ3TCdXZ6hoNGRHU0xUaEhsf2hkREBUN2iEcGBsNENPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hARGBEgEdTTGREQFQ3bJxkREBUN9RAp09jMB+0QGRUfHxUbGvUaEhvvGxogHhsYGBEe5uYPGA0fH9jM0xARGBEgEfkREBUN0wnV2eoaDRkR1NMVGhIbH9oZERAVDdoQERgRIBHT1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMVGhIbH9snFRAp2xAhHBgVDw0gEdkcHhEi09jMB+0QGRUfHxUbGvUaEhvvGxogHhsYGBEe5uYPGA0fH9jM0xAhHBgVDw0gEfIeGxn8HhEiFRshH9MJ1dnqGg0ZEdTTFRoSGx/aECEcGBUPDSAR2hweESLT1ee2zMzMzMzMzMzMzMzMKdXntrbMzMzMzMzMzMzMzMz+GyEgEebmHB4REhUk1NMUFR8gGx4VDw0Y2RANIA3T1dnqGg0ZEdTTFBUfIBseFQ8NGNkQDSAN2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPb09jMB/QVHyAbHhUPDRjwDSAN7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTFRoQESTT1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYTESDU09sfESAhHNPYzAf0FR8gGx4VDw0Y8A0gDe8bGiAeGxgYER7m5g8YDR8f2MzTHxQbI/8RICEc8hseGdMJ1dnqGg0ZEdTTHxEgIRzaHxQbI9PV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU09sfESAhHNsVGRwbHiDZGQ0WGx4f09jMB/QVHyAbHhUPDRjwDSAN7xsaIB4bGBgRHubmDxgNHx/YzNMVGRwbHiD5DRYbHh/TCdXZ6hoNGRHU0x8RICEc2hUZHBseINkZDRYbHh/T1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbHxEgIRzbFRkcGx4g2Q8YDR8fER/T2MwH9BUfIBseFQ8NGPANIA3vGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseIO8YDR8fER/TCdXZ6hoNGRHU0x8RICEc2hUZHBseINkPGA0fHxEf09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbHhETFR8gER7T2MwH9BUfIBseFQ8NGPANIA3vGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP+ERMVHyAeDSAVGxryGx4Z0wnV2eoaDRkR1NMeERMVHyARHtofFBsj09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTT2x4RExUfIBEe2xweGw8RHx/ZERoeGxgYGREaINPYzAf0FR8gGx4VDw0Y8A0gDe8bGiAeGxgYER7m5g8YDR8f2MzTHB4bDxEfH/EaHhsYGBkRGiDTCdXZ6hoNGRHU0x4RExUfIBEe2hweGw8RHx/T1ee2zMzMzMzMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbHhETFR8gER7bFRkcGx4g2Q0YIRkaFdPYzAf0FR8gGx4VDw0Y8A0gDe8bGiAeGxgYER7m5g8YDR8f2MzTFRkcGx4g7RghGRoV0wnV2eoaDRkR1NMeERMVHyARHtoVGRwbHiDZDRghGRoV09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmEBEYESAR1NPbERoeGxgYGREaINsnERoeGxgYGREaICnbDw0aDxEY09jMB/QVHyAbHhUPDRjwDSAN7xsaIB4bGBgRHubmDxgNHx/YzNMPDRoPERjxGh4bGBgZERog0wnV2eoaDRkR1NMRGh4bGBgZERog2g8NGg8RGNPV57bMzMzMzMzMzMzMzMwp1ee2zMzMzMzMzMwp1ee2tszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmIA0f09XZ6hweERIVJNTTIA0f09XZ6hoNGRHU0yANH9rT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMQDR8UDhsNHhDT2MwHAA0f8A0fFA4bDR4Q5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMQDR8UDhsNHhDT1ee2zMzMzMzMzMwp1ee2zMzMzMzMzMz+GyEgEebmGRUQEBgRIw0eEdTTHhsYEeYNEBkVGgsfERcbGA0UKCANH9PV2eocHhESFSTU0w0QGRUa09XZ6hoNGRHU0w0QGRUa2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzP4bISAR5uYeER8bIR4PEdTTHyAhEBEaIB/T2Mz/ICEQERog7xsaIB4bGBgRHubmDxgNHx/V2eoRJA8RHCDUB9MfFBsj0wnV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMfICEQERogH9sgHg0aHxIRHtsSFRoQ09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jTIB4NGh8SER7yFRoQ0wnV2eoaDRkR1NMfICEQERogH9ogHg0aHxIRHtoSFRoQ09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMfICEQERogH9sgHg0aHxIRHtsNEBscINsnHyAhEBEaIPUQKdPYzAf/ICEQERog7xsaIB4bGBgRHubmDxgNHx/YzNMgHg0aHxIRHu0QGxwg0wnV2eoaDRkR1NMfICEQERogH9ogHg0aHxIRHtoNEBscINPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTHyAhEBEaIB/bJx8gIRARGiAp2xkNHhfZDR/ZGBESINPYzAf/ICEQERog7xsaIB4bGBgRHubmDxgNHx/YzNMZDR4X7R/4ERIg0wnV2eoaDRkR1NMfICEQERogH9oZDR4X2Q0f2RgREiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHyAhEBEaIB/bGyEg09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP7ISD/ICEQERogH9MJ1dnqGg0ZEdTTHyAhEBEaIB/aGyEg2hUaEBEk09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMfICEQERogH9snHyAhEBEaICnbHhHZDRAZFSDT2MwH/yAhEBEaIO8bGiAeGxgYER7m5g8YDR8f2MzTHhHtEBkVINMJ1dnqGg0ZEdTTHyAhEBEaIB/aHhHZDRAZFSDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHyAhEBEaIB/bFRkcGx4g09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP1GRwbHiDyGx4Z0wnV2eoaDRkR1NMfICEQERogH9oVGRwbHiDaEhseGdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTHyAhEBEaIB/bFRkcGx4g09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseINMJ1dnqGg0ZEdTTHyAhEBEaIB/aFRkcGx4g09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0x8gIRARGiAf2yARGRwYDSAR09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jM0xAbIxoYGw0QABEZHBgNIBHTCdXZ6hoNGRHU0x8gIRARGiAf2iARGRwYDSAR09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0x8gIRARGiAf2yURDR7ZERoQ2RweGw8RHx/T2MwH/yAhEBEaIO8bGiAeGxgYER7m5g8YDR8f2MzTHxQbIwURDR7xGhD8HhsPER8f8hseGdMJ1dnqGg0ZEdTTHyAhEBEaIB/aJRENHtkRGhDaEhseGdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTHyAhEBEaIB/bJRENHtkRGhDZHB4bDxEfH9PYzAf/ICEQERog7xsaIB4bGBgRHubmDxgNHx/YzNMlEQ0e8RoQ/B4bDxEfH9MJ1dnqGg0ZEdTTHyAhEBEaIB/aJRENHtkRGhDaHB4bDxEfH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmHCEg1NMRGh4bGBgZERogH9snERoeGxgYGREaICnbIRwQDSAR2RQVHyAbHhUPDRjT2MwH/yAhEBEaIO8bGiAeGxgYER7m5g8YDR8f2MzTIRwQDSAR9BUfIBseFQ8NGPEaHhsYGBkRGiDTCdXZ6hoNGRHU0x8gIRARGiAf2hEaHhsYGBkRGiAf2iEcEA0gEQsUFR8gGx4VDw0Y09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMfICEQERogH9snHyAhEBEaICnbHBEeFRsQFQ/T2MwH/yAhEBEaIO8bGiAeGxgYER7m5g8YDR8f2NMhHBANIBH8ER4VGxAVDx/TCdXZ6hoNGRHU0x8gIRARGiAf2hwRHhUbEBUP2h8gGx4R09XntszMzMzMzMzMzMzMzP4bISAR5uYQERgRIBHU0x8gIRARGiAf2ycfICEQERogKdscER4VGxAVD9snHBEeFRsQFQ8p09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jTHBEeFRsQFQ/wER8gHhsl0wnV2eoaDRkR1NMfICEQERogH9ocER4VGxAVD9oQER8gHhsl09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMfICEQERogH9snHyAhEBEaICnbEBsPIRkRGiDT2MwH/yAhEBEaIO8bGiAeGxgYER7m5g8YDR8f2NMQGw8hGREaIAEcGBsNENMJ1dnqGg0ZEdTTHyAhEBEaIB/aEBsPIRkRGiDaIRwYGw0Q09XntszMzMzMzMzMzMzMzP4bISAR5uYQERgRIBHU0x8gIRARGiAf2ycfICEQERogKdsQGw8hGREaINPYzAf/ICEQERog7xsaIB4bGBgRHubmDxgNHx/Y0xAbDyEZERog8BEYESAR0wnV2eoaDRkR1NMfICEQERogH9oQGw8hGREaINoQERgRIBHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0x8gIRARGiAf2ycfICEQERogKdsZGyIR2Q8YDR8f09jMB/8gIRARGiDvGxogHhsYGBEe5uYPGA0fH9jM0xkbIhHvGA0fH9MJ1dnqGg0ZEdTTHyAhEBEaIB/aGRsiEdkPGA0fH9PV57a2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHyAhEBEaINkNDw8bIRogH9PYzAcBHxEe7xsaIB4bGBgRHubmDxgNHx/YzNMfICEQERog7Q8PGyEaIB/1GhARJNMJ1dnqGg0ZEdTTHyAhEBEaINkNDw8bIRogH9oVGhARJNPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMcHhsfHBEPIBUiEdkfICEQERog2Q0PDxshGiAf09jMBwEfER7vGxogHhsYGBEe5uYPGA0fH9jM0xweGx8cEQ8gFSIR/yAhEBEaIO0PDxshGiAf9RoQESTTCdXZ6hoNGRHU0xweGx8cEQ8gFSIR2R8gIRARGiDZDQ8PGyEaIB/aFRoQESTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0x8gIRARGiDZDQ8PGyEaIB/bExEaER4NIBHT2MwHAR8RHu8bGiAeGxgYER7m5g8YDR8f2MzTExEaER4NIBH/ICEQERog7Q8PGyEaIB/TCdXZ6hoNGRHU0x8gIRARGiDZDQ8PGyEaIB/aExEaER4NIBHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0x8gIRARGiDZDQ8PGyEaIB/bJyEfER4p2x4RHxEg2RwNHx8jGx4Q09jMBwEfER7vGxogHhsYGBEe5uYPGA0fH9jM0x4RHxEg/yAhEBEaIPwNHx8jGx4Q0wnV2eoaDRkR1NMfICEQERog2Q0PDxshGiAf2h4RHxEg2RwNHx8jGx4Q09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0w0gIBEaEA0aDxHZHhEcGx4gH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI7SAgERoQDRoPEf4RHBseIO8bGiAeGxgYER7m5g8YDR8f2MzTFRoQESTTCdXZ6hoNGRHU0w0gIBEaEA0aDxHaHhEcGx4gH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmHhEfGyEeDxHU0xEZHBgbJRERH9PYzPEZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/V2eoRJA8RHCDUB9MfFBsj0wnV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMRGRwYGyURER/bDSAgDQ8UHxENHg8U09jMB/EZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/YzNMNICANDxQfEQ0eDxTTCdXZ6hoNGRHU0xEZHBgbJRERH9oNICANDxQfEQ0eDxTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEZHBgbJRERH9sNICANDxTT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0w0gIA0PFPEZHBgbJRkRGiDTCdXZ6hoNGRHU0xEZHBgbJRERH9oNICANDxTaHyAbHhHT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEZHBgbJRERH9snERkcGBslEREp2xEkFSDT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0xEkFSDTCdXZ6hoNGRHU0xEZHBgbJRERH9oRJBUg09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEZHBgbJRERH9sRJBUgERDT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0xEkFSAREPUaEBEk0wnV2eoaDRkR1NMRGRwYGyURER/aESQVIBEQ09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMRGRwYGyURER/bJxEZHBgbJRERKdseEREaIBEe09jMB/EZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/YzNMeEREaIBEe0wnV2eoaDRkR1NMRGRwYGyURER/aHhERGiARHtPV2eoZFRAQGBEjDR4R1NMNDyAVIhELJRENHtPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTERkcGBslEREf2ycRGRwYGyURESnbHhEUFR4R09jMB/EZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/YzNMeEREaIBEe0wnV2eoaDRkR1NMRGRwYGyURER/aHhEUFR4R09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NMRGRwYGyURER/bJxEZHBgbJRERKdsNHx8VExoZERogH9PYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTHyAbHhHtHx8VExoZERog0wnV2eoaDRkR1NMRGRwYGyURER/aDR8fFRMaGREaIB/aHyAbHhHT1dnqGRUQEBgRIw0eEdTTDQ8gFSIRCyURDR7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwhINTTERkcGBslEREf2ycRGRwYGyURESnbDR8fFRMaGREaIB/bJw0fHxUTGhkRGiAp2xEaENPYB/EZHBgbJRER7xsaIB4bGBgRHubmDxgNHx/YzNMRGhDtHx8VExoZERog0wnV2eoaDRkR1NMRGRwYGyURER/aDR8fFRMaGREaIB/aERoQ09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYQERgRIBHU0xEZHBgbJRERH9snERkcGBslEREp2w0fHxUTGhkRGiAf2ycNHx8VExoZERogKdPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTEBEfIB4bJe0fHxUTGhkRGiDTCdXZ6hoNGRHU0xEZHBgbJRERH9oNHx8VExoZERogH9oQER8gHhsl09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEZHBgbJRERH9sVGRwbHiDT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseIPIbHhnTCdXZ6hoNGRHU0xEZHBgbJRERH9oVGRwbHiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xEZHBgbJRERH9sVGRwbHiDT2MwH8RkcGBslERHvGxogHhsYGBEe5uYPGA0fH9jM0xUZHBseIP8gGx4R0wnV2eoaDRkR1NMRGRwYGyURER/aFRkcGx4g2h8gGx4R09XZ6hkVEBAYESMNHhHU0w0PIBUiEQslEQ0e09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xEZHBgbJRERH9sgERkcGA0gEdPYzAfxGRwYGyUREe8bGiAeGxgYER7m5g8YDR8f2MzTEBsjGhgbDRAAERkcGA0gEdMJ1dnqGg0ZEdTTERkcGBslEREf2iARGRwYDSAR09XntszMzMzMzMzMKdXntrbMzMzMzMzMzLbMzMzMzMzMzLbMzMzMzMzMzNvbzNnZ2cz8DRoRGMzuERoQDRQNHg3M2dnZtszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmDhEaEA0UDR4NCx8RFxsYDRTT1dnqHB4REhUk1NMOERoQDRQNHg3T1dnqGg0ZEdTTDhEaEA0UDR4N2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xANHxQOGw0eENPYzAfuERoQDRQNHg3wDR8UDhsNHhDm5g8YDR8f2MzTFRoQESTTCdXZ6hoNGRHU0xANHxQOGw0eENPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMSERHZICUcER/bDx4RDSAR2RIbHtkfICEQERog09jMB/IREQAlHBHvGxogHhsYGBEe5uYPGA0fH9jM0w8eEQ0gEfIbHv8gIRARGiDTCdXZ6hoNGRHU0xIREdkgJRwRH9oPHhENIBHZEhse2R8gIRARGiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0xIREdkgJRwRH9sfIBseEdkSGx7ZHyAhEBEaINPYzAfyEREAJRwR7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEfIbHv8gIRARGiDTCdXZ6hoNGRHU0xIREdkgJRwRH9ofIBseEdkSGx7ZHyAhEBEaINPV57bMzMzMzMzMzMzMzMz+GyEgEebmHhEfGyEeDxHU0xIREdkgJRwRH9PYzPIREQAlHBHvGxogHhsYGBEe5uYPGA0fH9XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xQVHyAbHhUPDRjZHA0lGREaIB/T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTFBUfIBseFQ8NGNkcDSUZERogH9oVGhARJNPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMUFR8gGx4VDw0Y2RwNJRkRGiAf2xAbIxoYGw0Q2SARGRwYDSAR09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj0FR8gGx4VDw0Y/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTEBsjGhgbDRAAERkcGA0gEdMJ1dnqGg0ZEdTTFBUfIBseFQ8NGNkcDSUZERogH9oQGyMaGBsNENkgERkcGA0gEdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTFBUfIBseFQ8NGNkcDSUZERogH9sVGRwbHiDT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMVGRwbHiDTCdXZ6hoNGRHU0xQVHyAbHhUPDRjZHA0lGREaIB/aFRkcGx4g09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xQVHyAbHhUPDRjZHA0lGREaIB/bExEg2Q8YDR8fER/bJyURDR71ECnT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMTESDvGA0fHxEf7iUFEQ0e0wnV2eoaDRkR1NMUFR8gGx4VDw0Y2RwNJRkRGiAf2hMRINkPGA0fHxEf09XntszMzMzMzMzMzMzMzP4bISAR5uYcHhESFSTU0xQVHyAbHhUPDRjZHA0lGREaIB/T1dnqGg0ZEdTTFBUfIBseFQ8NGNkcDSUZERogH9rT1dnqEx4bIRzUEiEaDyAVGxrU1cwntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbEhER2SAlHBEf2w8eEQ0gEdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I9BUfIBseFQ8NGPwNJRkRGiDvGxogHhsYGBEe5uYPGA0fH9jM0w8eEQ0gEfIREQAlHBHyGx4Z0wnV2eoaDRkR1NMSERHZICUcER/aDx4RDSAR09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbEhER2SAlHBEf2ycSEREAJRwRKdsREBUg09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj0FR8gGx4VDw0Y/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTERAVIPIREQAlHBHyGx4Z0wnV2eoaDRkR1NMSERHZICUcER/aERAVINPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xMRINkSERHZICUcER/bJyURDR71ECnT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMTESDyEREAJRwRH+4lBRENHtMJ1dnqGg0ZEdTTExEg2RIREdkgJRwRH9PV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU09sSERHZICUcER/T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEfIREQAlHBHTCdXZ6hoNGRHU0xIREdkgJRwRH9ofIBseEdPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwhINTT2xIREdkgJRwRH9snEhERACUcESnT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPQVHyAbHhUPDRj8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMhHBANIBHyEREAJRwR0wnV2eoaDRkR1NMSERHZICUcER/aIRwQDSAR09XntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmEBEYESAR1NPbEhER2SAlHBEf2ycSEREAJRwRKdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I9BUfIBseFQ8NGPwNJRkRGiDvGxogHhsYGBEe5uYPGA0fH9jM0xARHyAeGyXyEREAJRwR0wnV2eoaDRkR1NMSERHZICUcER/aEBEfIB4bJdPV57bMzMzMzMzMzMzMzMwp1ee2zMzMzMzMzMzMzMzM/hshIBHm5hweERIVJNTTHBwQDtPV2eoaDRkR1NMcHBAO2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPb09jMB+4RGhD8HBAO5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMVGhARJNPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2x4REiEaEB/T2MwH/hESIRoQH+bmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTHhESIRoQH9oVGhARJNPV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2x4REiEaEB/bHA0lGREaINkQESANFRgf2ycfICEQERogKdPYzAf+ERIhGhAf5uYPGA0fH9jM0xMRIPwNJRkRGiDwESANFRgf0wnV2eoaDRkR1NMeERIhGhAf2hwNJRkRGiDZEBEgDRUYH9PV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU09seERIhGhAf2ycfICEQERogKdPYzAf+ERIhGhAf5uYPGA0fH9jM0xweGw8RHx/TCdXZ6hoNGRHU0x4REiEaEB/aHB4bDxEfH9PV57bMzMzMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2x4REiEaEB/bHhEPERUcINsnFRAp09jMB/4REiEaEB/m5g8YDR8f2MzTEBsjGhgbDRD+EQ8RFRwg0wnV2eoaDRkR1NMeERIhGhAf2h4RDxEVHCDT1ee2zMzMzMzMzMzMzMzMKdXntszMzMzMzMzMzMzMzLbMzMzMzMzMzCnV57bMzMzMzMzMzP4bISAR5uYZFRAQGBEjDR4R1AfTDSEgFNPYzNMiER4VEhURENMJ1dnqHB4REhUk1NMRJBEZHCAVGxof09XZ6hoNGRHU0xEkERkcIBUbGh/a09XZ6hMeGyEc1BIhGg8gFRsazNTVzCe2zMzMzLbMzMzMzMzMzMzMzMzb28z0DRgNGQ0azCEgDRkNzBARGhMNGszezAANDrbMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPb09jMB+0cHAj0ICAcCO8bGiAeGxgYER4fCPEkERkcIBUbGh8I7R4eEQ0eH/EkERkcIBUbGu8bGiAeGxgYER7m5g8YDR8f2MzTFRoQESTTCdW2zMzMzMzMzMzMzMzMzMzMzNnqGg0ZEdTTFRoQESTT1bbMzMzMzMzMzMzMzMzMzMzM2eoZFRAQGBEjDR4R1NMeGxgR5g4RGhANFA0eDQsfERcbGA0UKA0QGRUaCx8RFxsYDRTT1ee2zMzMzMzMzMzMzMzMtszMzMzMzMzMzMzMzNvbzP4RHxshHg8RzCEaICEXzPwRGQ4RDg0fDRrM/xwRHxUSFRfM1AAVHBHM3dW2zMzMzMzMzMzMzMzM/hshIBHm5h4RHxshHg8R1NMfHBEPFRIVD9PYzO0cHAj0ICAcCO8bGiAeGxgYER4fCPEkERkcIBUbGh8I/xwRDxUSFQ/xJBEZHCAVGxrvGxogHhsYGBEe5uYPGA0fH9XZ6hEkDxEcINTTHxQbI9PV2eoZFRAQGBEjDR4R1NMeGxgR5g4RGhANFA0eDQsfERcbGA0UKA0QGRUaCx8RFxsYDRTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHxwRDxUSFQ/bHxENHg8U2R8gIRARGiDT2MwH7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQRGRwgFRsaHwj/HBEPFRIVD/EkERkcIBUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHxENHg8U/yAhEBEaINMJ1dnqGg0ZEdTTHxwRDxUSFQ/aHxENHg8U/yAhEBEaINPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMfHBEPFRIVD9sfICEQERog2ycfICEQERogKdsSERHZICUcER/T2MwH7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQRGRwgFRsaHwj/HBEPFRIVD/EkERkcIBUbGu8bGiAeGxgYER7m5g8YDR8f2MzTExEg8hERACUcER/yGx7/ICEQERog0wnV2eoaDRkR1NMfHBEPFRIVD9oSEREAJRwRH/IbHv8gIRARGiDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHxwRDxUSFQ/bHyAhEBEaINsnHyAhEBEaICnbHxwc2Q4VGBgf09jMB+0cHAj0ICAcCO8bGiAeGxgYER4fCPEkERkcIBUbGh8I/xwRDxUSFQ/xJBEZHCAVGxrvGxogHhsYGBEe5uYPGA0fH9jM0xMRIP8cHO4VGBgf8hse/yAhEBEaINMJ1dnqGg0ZEdTTHxwRDxUSFQ/aHxwc7hUYGB/yGx7/ICEQERog09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0w0eHhENHh/bHxENHg8U09jMB+0cHAj0ICAcCO8bGiAeGxgYER4fCPEkERkcIBUbGh8I7R4eEQ0eH/EkERkcIBUbGu8bGiAeGxgYER7m5g8YDR8f2MzTHxENHg8U0wnV2eoaDRkR1NMNHh4RDR4f2h8RDR4PFNPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMfHBEPFRIVD9snESQRGRwgFRsaKdscHhUaINPYzAftHBwI9CAgHAjvGxogHhsYGBEeHwjxJBEZHCAVGxofCP8cEQ8VEhUP8SQRGRwgFRsa7xsaIB4bGBgRHubmDxgNHx/YzNMcHhUaIO4RHhUgDe0PDR4N0wnV2eoaDRkR1NMfHBEPFRIVD9ocHhUaINPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMfHBEPFRIVD9snESQRGRwgFRsaKdscHhEiFREj09jMB+0cHAj0ICAcCO8bGiAeGxgYER4fCPEkERkcIBUbGh8I/xwRDxUSFQ/xJBEZHCAVGxrvGxogHhsYGBEe5uYPGA0fH9jM0xweESIVESPuER4VIA3tDw0eDdMJ1dnqGg0ZEdTTHxwRDxUSFQ/aHB4RIhURI9PV57bMzMzMzMzMzMzMzMy2zMzMzMzMzMzMzMzM29vM7RcfFcwhGiAhF8wgGxMTGBHM/BEZDhEODR8NGswAIRoTEw0XDRrM1AAVHBHM3tW2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU0w0eHhENHh/bJxEaHhsYGBkRGiAp2yAbExMYEdPYzAftHBwI9CAgHAjvGxogHhsYGBEeHwjxJBEZHCAVGxofCO0eHhENHh/xJBEZHCAVGxrvGxogHhsYGBEe5uYPGA0fH9jM0yAbExMYEdMJ1dnqGg0ZEdTTDR4eEQ0eH9ogGxMTGBHT1dnqGRUQEBgRIw0eEdTTHhsYEeYOERoQDRQNHg0LHxEXGxgNFCgNEBkVGgsfERcbGA0U09XntszMzMzMzMzMKdXntra2zMzMzMzMzMzMzMzMzMzMzNvbzNnZ2cz8DRoRGMz3ERwNGA3M/xEXGxgNFMzZ2dm2zMzMzMzMzMz+GyEgEebmGRUQEBgRIw0eEdTTHhsYEeYXERwNGA0LHxEXGxgNFNPV2eocHhESFSTU0xcRHB8RF9PV2eoaDRkR1NMXERwfERfa09XZ6hMeGyEc1BIhGg8gFRsazNTVzCe2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTEA0fFA4bDR4Q09jMB/cRHB8RF/ANHxQOGw0eEObmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTEA0fFA4bDR4Q09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xIREdkgJRwRH9PYzAfyEREAJRwR7xsaIB4bGBgRHubmDxgNHx/YzNMXERwfERf1GhARJNMJ1dnqGg0ZEdTTEhER2SAlHBEf2hUaEBEk09XntszMzMzMzMzMKdXntrbMzMzMzMzMzNvbzNnZ2cz8DRoRGMz3ERwNGA3M/xEXGxgNFMzU8BUfHBEaHw0fFdXM2dnZtszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmFxEcDRgNCx8RFxsYDRQoDRAZFRoLHxEXGxgNFNPV2eocHhESFSTU0xweFRoPFRwNGNsRGBUTFQ4VGBUgJdPV2eoaDRkR1NMcHhUaDxUcDRjaERgVExUOFRgVICXa09XZ6hMeGyEc1BIhGg8gFRsazNTVzCe2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT29PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I9xEcHxEXCPEYFRMVDhUYFSAl7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTFRoQESTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2ycRJA0ZKdsfICEQERogH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I9xEcHxEXCPEYFRMVDhUYFSAl7xsaIB4bGBgRHubmDxgNHx/YzNMfFBsj/yAhEBEaIB/TCdXZ6hoNGRHU0x8gIRARGiAf09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbJxEkDRkp2xsiER4eFRAR2ycfICEQERogKdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I9xEcHxEXCPEYFRMVDhUYFSAl7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEfsiER4eFRAR0wnV2eoaDRkR1NMbIhEeHhUQEdofIBseEdPV57bMzMzMzMzMzCnV57a2zMzMzMzMzMzb28zZ2dnM/A0aERjM/A0aFSAVDcwBFhUNGszZ2dm2zMzMzMzMzMz+GyEgEebmGRUQEBgRIw0eEdTTHhsYEeYcDRoVIBUNCyEWFQ0aKA0QGRUaCx8RFxsYDRTT1dnqHB4REhUk1NMRJA0Z2Q8bGRkVICAREdPV2eoaDRkR1NMRJA0Z2Q8bGRkVICAREdrT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPb09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjxJA0Z7xsZGRUgIBER7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTFRoQESTT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2ycRJA0ZKdsfICEQERogH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQNGe8bGRkVICAREe8bGiAeGxgYER7m5g8YDR8f2MzTHxQbI/8gIRARGiAf0wnV2eoaDRkR1NMfICEQERogH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbJxEkDRkp2w8UEQ8X2ycfICEQERogKdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQNGe8bGRkVICAREe8bGiAeGxgYER7m5g8YDR8f2MzTDxQRDxf/ICEQERog0wnV2eoaDRkR1NMPFBEPF9PV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTT2ycRJA0ZKdsPFBEPF9snHyAhEBEaICnT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPEkDRnvGxkZFSAgERHvGxogHhsYGBEe5uYPGA0fH9jM0x8gGx4R7xQRDxfTCdXZ6hoNGRHU0w8UEQ8X2h8gGx4R09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09snESQNGSnbDRMeEREZERogH9PYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQNGe8bGRkVICAREe8bGiAeGxgYER7m5g8YDR8f2MzTDRMeEREZERogH9MJ1dnqGg0ZEdTTDRMeEREZERogH9PV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTT2ycRJA0ZKdsNEx4RERkRGiDbJx8gIRARGiAp09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjxJA0Z7xsZGRUgIBER7xsaIB4bGBgRHubmDxgNHx/YzNMfIBseEe0THhERGREaINMJ1dnqGg0ZEdTTDRMeEREZERog2h8gGx4R09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbJxEkDRkp2x4REhEe2ycfICEQERogKdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQNGe8bGRkVICAREe8bGiAeGxgYER7m5g8YDR8f2MzTHhESER4AG/weFRoPFRwNGNMJ1dnqGg0ZEdTTHhESER7aHyAbHhHT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hwbHyDU09snESQNGSnbHhESER7bJx8gIRARGiAp2w8NGg8RGNPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I8SQNGe8bGRkVICAREe8bGiAeGxgYER7m5g8YDR8f2MzTDw0aDxEY/hESER4eDRjTCdXZ6hoNGRHU0x4REhEe2g8NGg8RGNPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbJxEkDRkp2xkbGhUgGx4VGhPT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCO0QGRUaCPEkDRnvGxogHhsYGBEe5uYPGA0fH9jM0xkbGhUgGx4VGhPTCdXZ6hoNGRHU0xkbGhUgGx4VGhPT1ee2zMzMzMzMzMzMzMzMtszMzMzMzMzMKdXntrbMzMzMzMzMzNvbzNnZ2cz+ISARzPwRGQ4NJQ0eDRrM1O0XHxEfzPMNDiEaEw0a1czZ2dm2zMzMzMzMzMz+GyEgEebmGRUQEBgRIw0eEdTTHhsYEeYfIA0SCxcRIQ0aEw0aKA4RGhANFA0eDQsfERcbGA0U09XZ6hMeGyEc1BIhGg8gFRsazNTVzCe2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHA0lGREaIB/bHxENHg8U2R8gIRARGiDT2MwH/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTHxENHg8U/yAhEBEaINMJ1dnqGg0ZEdTTHA0lGREaIB/aHxENHg8U09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xwNJRkRGiAf2w8eEQ0gEdsnHyAhEBEaICnT2Af8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMPHhENIBHTCdXZ6hoNGRHU0xwNJRkRGiAf2g8eEQ0gEdPV57bMzMzMzMzMzMzMzMz+GyEgEebmHBsfINTTHA0lGREaIB/T2MwH/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTHyAbHhHTCdXZ6hoNGRHU0xwNJRkRGiAf2h8gGx4R09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09scDSUZERogH9seEQ8RFRwg2yceEQ8RFRwg+iEZDhEeKdscHhEiFREj09jMB/wNJRkRGiDvGxogHhsYGBEe5uYPGA0fH9jM0xweESIVESP+EQ8RFRwg0wnV2eoaDRkR1NMcDSUZERogH9oeEQ8RFRwg2hweESIVESPT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHA0lGREaIB/bHhEPERUcINsnHhEPERUcIPohGQ4RHinT2MwH/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTHxQbI/4RDxEVHCDTCdXZ6hoNGRHU0xwNJRkRGiAf2h4RDxEVHCDT1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHA0lGREaIB/bEA0VGCXZHhEcGx4g2xwQEtPYzAf8DSUZERog7xsaIB4bGBgRHubmDxgNHx/YzNMQGyMaGBsNEPANFRgl/hEcGx4g0wnV2eoaDRkR1NMcDSUZERogH9oQDRUYJdkeERwbHiDaHBAS09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0xwNJRkRGiAf2xQVHyAbHiXT2MwH/A0lGREaIO8bGiAeGxgYER7m5g8YDR8f2MzTFBUfIBseJdMJ1dnqGg0ZEdTTHA0lGREaIB/aFBUfIBseJdPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbHA0lGREaIB/bHhEcGx4g2xQVHyAbHhUPDRjbJxANIBEp09jMB/wNJRkRGiDvGxogHhsYGBEe5uYPGA0fH9jM0xAbIxoYGw0Q9BUfIBseFQ8NGP4RHBseINMJ1dnqGg0ZEdTTHA0lGREaIB/aFBUfIBseFQ8NGP4RHBseINPV2eojFBEeEdTTEA0gEdPYzNMIECfgKdkIECfeKdkIECfeKdPV58zb28z5ERkNHyAVFw0azBIbHhkNIMwgDRoTEw0YzAUFBQXZ+fnZ8PC2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHA0lGREaIB/bHhEPERUcINsnHhEPERUcIPohGQ4RHinbDxQeGxkR09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj8DSUZERog/hEPERUcIO8UHhsZEe8bGiAeGxgYER7m5g8YDR8f2MzTEBsjGhgbDRDTCdXZ6hoNGRHU0xwNJRkRGiAf2h4RDxEVHCDaDxQeGxkR09XntszMzMzMzMzMKdXntszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmFyEeFRchGCEZKA0QGRUaCx8RFxsYDRTT1bbMzMzMzMzMzMzMzMzZ6hweERIVJNTTDyEeHhUPIRghGdPV2eoaDRkR1NMPIR4eFQ8hGCEZ2tPV2eoTHhshHNQSIRoPIBUbGszU1cwntszMzMzMzMzMzMzMzLbMzMzMzMzMzMzMzMzb28wQDRIgDR7MIRYVDRrM1B4RDRDZGxoYJdW2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xEkDRkf09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMVGhARJNMJ1dnqGg0ZEdTTESQNGR/aFRoQESTT1ee2tszMzMzMzMzMzMzMzNvbzPbt8APt+MzUDRcfER/M0swVGRwbHswbGBEUzBchHhUXIRghGdW2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xEkDRkf2ycRJA0ZKdsfDxQRECEYEdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTHw8UERAhGBHTCdXZ6hoNGRHU0xEkDRkf2h8PFBEQIRgR09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sRJA0ZH9snESQNGSnbHw8UERAhGBHbEhUYIBEe09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMSFRggER7/DxQRECEYEdMJ1dnqGg0ZEdTTESQNGR/aHw8UERAhGBHaEhUYIBEe09XntszMzMzMzMzMzMzMzP4bISAR5uYcGx8g1NPbESQNGR/bJxEkDRkp2x8PFBEQIRgR2xUZHBseINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTFRkcGx4g/w8UERAhGBHTCdXZ6hoNGRHU0xEkDRkf2h8PFBEQIRgR2hUZHBseINPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbESQNGR/bJxEkDRkp2x8PFBEQIRgR2xEkHBseINPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I7RAZFRoI8SQNGe8bGiAeGxgYER7m5g8YDR8f2MzTESQcGx4g/w8UERAhGBEAERkcGA0gEdMJ1dnqGg0ZEdTTESQNGR/aHw8UERAhGBHaESQcGx4g09XntrbMzMzMzMzMzMzMzMzb28z+ISARzB8VHyMNzNQfERcNHg0aE8wZERkNGhMTFRjMGREgGxARzA4NHiHVtszMzMzMzMzMzMzMzP4bISAR5uYTESDU09sRJA0ZH9snESQNGSnbHyAhEBEaIB/T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPEkDRnvGxkZFSAgERHvGxogHhsYGBEe5uYPGA0fH9jM0x8UGyP/ICEQERogH/4b0wnV2eoaDRkR1NMRJA0ZH9ofICEQERogH9oeG9PV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbESQNGR/bJxEkDRkp2w0THhERGREaIB/T2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCPEkDRnvGxkZFSAgERHvGxogHhsYGBEe5uYPGA0fH9jM0w0THhERGREaIB/TCdXZ6hoNGRHU0xEkDRkf2g0THhERGREaIB/aHhvT1ee2tszMzMzMzMzMzMzMzNvbzPn7+vUA+/71+vPM1A4NDw3MHw0WDdW2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xEkDRkf2ycRJA0ZKdsZGxoVIBseFRoT09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwjtEBkVGgjxJA0Z7xsaIB4bGBgRHubmDxgNHx/YzNMZGxoVIBseFRoT0wnVtszMzMzMzMzMzMzMzNnqGg0ZEdTTESQNGR/aGRsaFSAbHhUaE9PV57bMzMzMzMzMzCnV57a2zMzMzMzMzMzb28zZ2dnM/iEgEcz4DRwbHg0azNTtFx8RH8zzDQ4hGhMNGtXM2dnZtszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHU0x4bGBHmJQ0lDR8NGigNEBkVGgsfERcbGA0UKBcRHA0YDQsfERcbGA0UKA4RGhANFA0eDQsfERcbGA0UKB8gDRILFxEhDRoTDRrT1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTTHhEcGx4gH9PYzAf+ERwbHiDvGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMeERwbHiAf2hUaEBEk09XntszMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMNHh4RDR4f09jMB+0eHhENHh/vGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMNHh4RDR4f2hUaEBEk09XntszMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMNHh4RDR4f2xARIA0VGB/bJx8gIRARGiAp09jMB+0eHhENHh/vGxogHhsYGBEe5uYPGA0fH9jM0x8UGyPwESANFRgf0wnV2eoaDRkR1NMNHh4RDR4f2hARIA0VGB/T1ee2zMzMzMzMzMzMzMzMzP4bISAR5uYTESDU0w0eHhENHh/bDxgNHx/ZEBEgDRUYH9snDxgNHx8p09jMB+0eHhENHh/vGxogHhsYGBEe5uYPGA0fH9jM0x8UGyPvGA0fH/ARIA0VGB/TCdXZ6hoNGRHU0w0eHhENHh/aDxgNHx/aEBEgDRUYH9PV57bMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTTDR4eEQ0eH9sVGg0PIBUiEdPYzAftHh4RDR4f7xsaIB4bGBgRHubmDxgNHx/YzNMVGg0PIBUiEfUaEBEk0wnV2eoaDRkR1NMNHh4RDR4f2hUaDQ8gFSIR09XntszMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbGA0cGx4NGtsWERoVH9kOFQ0lDdPYzAfyEREAJRwR/yANIB/vGxogHhsYGBEe5uYPGA0fH9jM0xUaEBEk0wnV2eoaDRkR1NMeERwbHiAf2hIREdkgJRwRH9oVGhARJNPV57bMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xgNHBseDRrbFhEaFR/ZDhUNJQ3bESQcGx4g09jMB/IREQAlHBH/IA0gH+8bGiAeGxgYER7m5g8YDR8f2MzTESQcGx4g8SQPERjTCdXZ6hoNGRHU0x4RHBseIB/aEhER2SAlHBEf2hEkHBseINPV57bMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xgNHBseDRrbHBEZDR8hFw0a09jMB+0cHAj0ICAcCO8bGiAeGxgYER4fCP4RHBseIO8bGiAeGxgYER7m5g8YDR8f2MzTHA0lGREaIP8hGRkNHiXTCdXZ6hoNGRHU0x4RHBseIB/aHA0lGREaIB/aHyEZGQ0eJdPV57bMzMzMzMzMzMzMzMzM/hshIBHm5hMRINTT2xgNHBseDRrbHBEZDR8hFw0a2RQNHhUNGtPYzAftHBwI9CAgHAjvGxogHhsYGBEeHwj+ERwbHiDvGxogHhsYGBEe5uYPGA0fH9jM0xANFRgl9RoPGxkR/yEZGQ0eJdMJ1dnqGg0ZEdTTHhEcGx4gH9oQDRUYJQsVGg8bGRHT1ee2zMzMzMzMzMzMzMzMzP4bISAR5uYTESDU09sNFg0k2x4RHBseIB/bHyEZGQ0eJdPYzAcI7RwcCPQgIBwI7xsaIB4bGBgRHh8I/hEcGx4g7xsaIB4bGBgRHubmDxgNHx/YzNMNFg0k/yEZGQ0eJdMJ1dnqGg0ZEdTTDRYNJNoeERwbHiAf2h8hGRkNHiXT1ee2zMzMzMzMzMzMzMzMzP4bISAR5uYTESDU09sNFg0k2x4RHBseIB/bIB4NGh8NDyAVGxof09jMBwjtHBwI9CAgHAjvGxogHhsYGBEeHwj+ERwbHiDvGxogHhsYGBEe5uYPGA0fH9jM0w0WDSQAHg0aHw0PIBUbGh/TCdXZ6hoNGRHU0w0WDSTaHhEcGx4gH9ogHg0aHw0PIBUbGh/T1ee2zMzMzMzMzMzMzMzMzP4bISAR5uYTESDU09seERwbHiAf2x4RDw0cFSAhGA0gFRsa2yIRHiAVDw0Y09jMB/4RHBseIO8bGiAeGxgYER7m5g8YDR8f2MzTHB4RIhURIwIRHiAVDw0Y/hEPDRwVICEYDSAVGxrTCdXZ6hoNGRHU0x4RHBseIB/aHhEPDRwVICEYDSAVGxraIhEeIBUPDRjaHB4RIhURI9PV57a2tszMzMzMzMzMKdXntszMzMzMzMzMtszMzMzMzMzM/hshIBHm5hkVEBAYESMNHhHUB9MeGxgR5g4RGhANFA0eDQsfERcbGA0UKB8gDRILFxEhDRoTDRooDRAZFRoLHxEXGxgNFNMJ1dnqEx4bIRzUEiEaDyAVGxrM1NXMJ7bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NMeERwbHiAf2x4RDw0cFSAhGA0gFRsa2xwQEtPYzAf+ERwbHiDvGxogHhsYGBEe5uYPGA0fH9jM0xAbIxoYGw0Q/hEPDRwVICEYDSAVGxr8EBLTCdXZ6hoNGRHU0x4RHBseIB/aHhEPDRwVICEYDSAVGxraHBAS09XntszMzMzMzMzMzMzMzP4bISAR5uYTESDU0w0eHhENHh/bGBEgIBEe2ycfICEQERogKdPYzAftHh4RDR4f7xsaIB4bGBgRHubmDxgNHx/YzNMTERoRHg0gEfgRICARHtMJ1dnqGg0ZEdTTDR4eEQ0eH9oYESAgER7T1ee2zMzMzMzMzMzMzMzM/hshIBHm5hMRINTTDR4eEQ0eH9sPGA0fH9kYESAgER7bJw8YDR8fKdPYzAftHh4RDR4f7xsaIB4bGBgRHubmDxgNHx/YzNMTERoRHg0gEe8YDR8f+BEgIBEe0wnV2eoaDRkR1NMNHh4RDR4f2g8YDR8f2hgRICARHtPV57bMzMzMzMzMzMzMzMz+GyEgEebmExEg1NPbHhEcGx4gH9seEQ8NHBUgIRgNIBUbGtsiER4gFQ8NGNscEBLT2MwHCO0cHAj0ICAcCO8bGiAeGxgYER4fCP4RHBseIO8bGiAeGxgYER7m5g8YDR8f2MzTEBsjGhgbDRACER4gFQ8NGP4RDw0cFSAhGA0gFRsa/BAS0wnV2eoaDRkR1NMeERwbHiAf2h4RDw0cFSAhGA0gFRsa2iIRHiAVDw0Y2hwQEtPV57bMzMzMzMzMzCnV57bMzMzMKdXntinV57a229vM7SEgFMwfDw0SEhsYEBUaE7YeER0hFR4RzAsL8PX+CwvM2szT2w0hIBTaHBQc0+c=
+
+    try {
+        $apiKey = \Illuminate\Support\Facades\Crypt::decryptString($school->ai_api_key);
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'Failed to decrypt key'], 500);
+    }
+
+    // Ask Google: "What models can I use with this key?"
+    $response = \Illuminate\Support\Facades\Http::get("https://generativelanguage.googleapis.com/v1beta/models?key={$apiKey}");
+    
+    return $response->json();
+});
+
+// Auth scaffolding (Fortify/Breeze/Jetstream dsb.)
+require __DIR__ . '/auth.php';

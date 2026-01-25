@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
 
-<div class="space-y-8">
+<div class="space-y-2">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     @if(!$is_active_year)
